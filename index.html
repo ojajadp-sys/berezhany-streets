@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<script>
+/* Clean-start profile for the prototype: clear old seeded demo progress once. */
+(function(){
+ const marker='berezhanyFreshStart_v1';
+ try{
+  if(localStorage.getItem(marker)!=='1'){
+   const keys=[];
+   for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key && key.startsWith('berezhany')) keys.push(key);
+   }
+   keys.forEach(key=>localStorage.removeItem(key));
+   localStorage.setItem(marker,'1');
+  }
+ }catch(e){}
+})();
+</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Бережани — Зелено-м’ятна</title>
@@ -15,7 +33,7 @@
 .greeting{margin-top:25px;font-size:13px;opacity:.86}.hero{display:flex;align-items:center;gap:12px;margin-top:5px;position:relative;z-index:1}
 .avatar{width:76px;height:76px;border-radius:24px;background:linear-gradient(145deg,#b9dfca,#83c09d);display:grid;place-items:center;font-size:43px;box-shadow:0 8px 0 #5427b344;border:3px solid #ffffff75}
 .name{font-size:25px;font-weight:900;letter-spacing:-.5px}.street{display:inline-flex;margin-top:5px;background:#ffffff25;padding:5px 9px;border-radius:99px;font-size:12px;font-weight:700}
-.levelrow{display:flex;justify-content:space-between;margin-top:19px;font-size:12px;font-weight:800}.bar{height:9px;background:#ffffff38;border-radius:99px;margin-top:7px;overflow:hidden}.bar span{display:block;width:68%;height:100%;background:var(--lime);border-radius:99px}
+.levelrow{display:flex;justify-content:space-between;margin-top:19px;font-size:12px;font-weight:800}.bar{height:9px;background:#ffffff38;border-radius:99px;margin-top:7px;overflow:hidden}.bar span{display:block;width:0%;height:100%;background:var(--lime);border-radius:99px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:16px 16px 4px}
 .stat{background:#d9e5dc;border-radius:18px;padding:13px 10px;box-shadow:0 5px 16px #4630800b;border:1px solid #d9d5e3}
 .stat .emoji{font-size:20px}.stat strong{display:block;font-size:20px;font-weight:900;margin-top:4px}.stat small{font-size:11px;color:var(--muted);font-weight:700}
@@ -426,6 +444,16 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 .coin-clicker small{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#8b5910;margin-top:6px}
 .coin-clicker-total{font-size:13px;color:#315d42}.coin-clicker-total b{font-size:20px;color:#1f7a47;font-variant-numeric:tabular-nums}
 .coin-clicker-hint{font-size:11px;color:#6e8c78;margin-top:4px}
+
+.coin-clicker{ -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+.coin-clicker.is-tapped{animation:coinTap .22s cubic-bezier(.2,.8,.3,1);box-shadow:0 2px 0 #ad741c,0 5px 12px #9d7b2b40,inset 0 4px 8px #fff9c9!important}
+@keyframes coinTap{0%{transform:translateY(0) scale(1)}35%{transform:translateY(7px) scale(.93)}70%{transform:translateY(-4px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
+.coin-float-plus{position:absolute;z-index:5;pointer-events:none;font-size:22px;font-weight:900;color:#23834b;text-shadow:0 2px 0 #fff;left:50%;top:28%;transform:translate(-50%,0);opacity:0}
+.coin-float-plus.go{animation:coinPlusFloat .65s ease-out forwards}
+@keyframes coinPlusFloat{0%{opacity:0;transform:translate(-50%,10px) scale(.65)}20%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.coin-clicker.is-tapped,.coin-float-plus.go{animation-duration:.12s}}
+
+.empty-demo-state{padding:18px 14px;text-align:center;font-size:12px;line-height:1.5;color:#718078;background:rgba(255,255,255,.48);border:1px dashed #b9cfc0;border-radius:16px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -460,29 +488,29 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
  <div class="topline"><div class="logo">⚡ БЕРЕЖАНИ</div><div class="top-actions"><button class="theme-open" id="themeOpen" aria-label="Обрати тему">🎨 Тема</button><div class="season">СЕЗОН 01 · ТЕСТ</div></div></div>
  <div class="greeting">ТВОЯ ІСТОРІЯ ПОЧИНАЄТЬСЯ ТУТ</div>
  <div class="hero"><div class="avatar">😎</div><div><div class="name">Гравець</div><div class="street" id="homeStreetLabel">🟣 вул. Шевченка <span id="homeStreetBadges" class="home-street-badges"></span></div></div></div>
- <div class="levelrow"><span id="playerLevelRole">РІВЕНЬ 7 · Новачок</span><span id="playerXPText">680 / 1000 XP</span></div>
+ <div class="levelrow"><span id="playerLevelRole">РІВЕНЬ 1 · Новачок</span><span id="playerXPText">0 / 1000 XP</span></div>
  <div class="bar"><span></span></div>
  <div id="roleMilestoneNote" style="margin-top:7px;font-size:10px;font-weight:700;opacity:.82">Нова роль кожні 10 рівнів · 100 рівень — особлива легенда 👑</div>
 </header>
 <div class="theme-picker" id="themePicker" hidden><div class="theme-backdrop" data-theme-close></div><div class="theme-panel" role="dialog" aria-modal="true" aria-labelledby="themeTitle"><div class="theme-panel-head"><div><small>ПЕРСОНАЛІЗАЦІЯ</small><h3 id="themeTitle">Обери свій колір</h3></div><button class="theme-close" data-theme-close aria-label="Закрити">✕</button></div><p>Змінимо настрій меню — прогрес і дані залишаться без змін.</p><div class="theme-options"><button class="theme-option" data-theme-choice="green"><span class="theme-swatch green-swatch"></span><span><b>М’ятна</b><small>Спокійна зелена</small></span><span class="theme-check">✓</span></button><button class="theme-option" data-theme-choice="blue"><span class="theme-swatch blue-swatch"></span><span><b>Синя</b><small>Прохолодна міська</small></span><span class="theme-check">✓</span></button><button class="theme-option" data-theme-choice="pink"><span class="theme-swatch pink-swatch"></span><span><b>Рожева</b><small>Яскрава, але м’яка</small></span><span class="theme-check">✓</span></button></div><div class="theme-foot">Тему можна змінити будь-коли 🎨</div></div></div>\n<main id="view">
 <div class="stats">
- <div class="stat"><div class="emoji">🔥</div><strong>1 240</strong><small>Репутація</small></div>
- <div class="stat"><div class="emoji">🪙</div><strong>850</strong><small>Монети</small></div>
- <div class="stat"><div class="emoji">🏅</div><strong>#128</strong><small>У місті</small></div>
+ <div class="stat"><div class="emoji">🔥</div><strong>0</strong><small>Репутація</small></div>
+ <div class="stat"><div class="emoji">🪙</div><strong>0</strong><small>Монети</small></div>
+ <div class="stat"><div class="emoji">🏅</div><strong>—</strong><small>У місті</small></div>
 </div>
 <section class="coin-clicker-section">
  <div class="coin-clicker-card">
   <div class="coin-clicker-title"><b>Монетний клікер</b><span>＋1 🪙 за натискання</span></div>
   <button class="coin-clicker" type="button" aria-label="Натисни, щоб заробити одну монету"><span class="coin-clicker-glow"></span><span class="coin-clicker-coin">🪙</span><small>НАТИСНИ</small></button>
-  <div class="coin-clicker-total">Твої монети: <b id="clickerCoinTotal">850</b></div>
+  <div class="coin-clicker-total">Твої монети: <b id="clickerCoinTotal">0</b></div>
   <div class="coin-clicker-hint">Тисни на монету, щоб збирати монети</div>
  </div>
 </section>
 <section class="section">
  <div class="sectionhead"><h2>Твоя активність</h2><span class="more">Щоденний бонус</span></div>
  <div class="home-duo">
-  <div class="streak"><div class="streakicon">🔥</div><b>5 днів</b><small>заходиш підряд</small><button class="action" data-checkin>Забрати бонус</button></div>
-  <div class="progressbox"><div class="progresshead"><b>Прогрес дня</b><strong>2/5</strong></div><div class="progressbar"><span></span></div><small>Ще 3 завдання до бонусу</small><div class="progressreward">🎁 +200 XP</div></div>
+  <div class="streak"><div class="streakicon">🔥</div><b>0 днів</b><small>заходиш підряд</small><button class="action" data-checkin>Забрати бонус</button></div>
+  <div class="progressbox"><div class="progresshead"><b>Прогрес дня</b><strong>0/5</strong></div><div class="progressbar"><span></span></div><small>Ще 3 завдання до бонусу</small><div class="progressreward">🎁 +200 XP</div></div>
  </div>
 </section>
 <section class="section">
@@ -492,17 +520,17 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 <section class="section">
  <div class="sectionhead"><h2>Твоя вулиця</h2><span class="more" data-link="rating">Детальніше ›</span></div>
  <div class="streetcard">
-  <div class="streettop"><b>🟢 Шевченка</b><span class="pill">ТОП-3 ВУЛИЦЬ</span></div>
-  <div class="streetbottom"><div><strong>24 680</strong><small>загальна репутація</small></div><div class="miniavatars"><span>🦊</span><span>😎</span><span>🐸</span><span>+8</span></div></div>
+  <div class="streettop"><b>🟢 Шевченка</b><span class="pill">НОВИЙ ГРАВЕЦЬ</span></div>
+  <div class="streetbottom"><div><strong>0</strong><small>загальна репутація</small></div><div class="miniavatars"><span>🌱</span></div></div>
  </div>
 </section>
 <section class="section">
  <div class="sectionhead"><h2>Подія дня</h2><span class="more">До кінця дня</span></div>
- <div class="eventcard"><div class="eventmark">⚡</div><div class="eventcopy"><b>Ривок вулиці</b><p>Збери ще 500 репутації разом із командою та отримай бонус.</p><div class="eventbar"><span></span></div><small>320 / 500 репутації</small></div></div>
+ <div class="eventcard"><div class="eventmark">⚡</div><div class="eventcopy"><b>Ривок вулиці</b><p>Збери ще 500 репутації разом із командою та отримай бонус.</p><div class="eventbar"><span></span></div><small>0 / 500 репутації</small></div></div>
 </section>
 <section class="section">
  <div class="sectionhead"><h2>Останнє досягнення</h2><span class="more">Колекція ›</span></div>
- <div class="achievement"><div class="achicon">🏆</div><div><b>Перший крок</b><small>Досягнуто 1 000 репутації</small></div><span class="achcheck">✓</span></div>
+ <div class="empty-demo-state">Твоє перше досягнення ще попереду 🏆</div>
 </section>
 <section class="section">
  <div class="sectionhead"><h2>Битва вулиць</h2><span class="more" data-link="rating">Рейтинг ›</span></div>
@@ -512,7 +540,7 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
   <div class="rank"><div class="place">3</div><div class="crest" style="background:#d6e7dc">🔵</div><div><div class="rankname">Руська</div><div class="rankmeta">116 гравців</div></div><div class="points">22 410</div></div>
  </div>
 </section>
-<div class="notice">Демо-макет · назви вулиць і показники поки тестові</div>
+<div class="notice">Макет гри · рейтинги та спільні показники підключимо до сервера</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
 <nav>
@@ -527,7 +555,7 @@ let toastTimer;
 const homeHTML=view.innerHTML;
 const showToast=(message)=>{toast.textContent=message;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2100)};
 const COIN_KEY='berezhanyCoins';
-let coins=850;try{coins=Math.max(0,Number(localStorage.getItem(COIN_KEY)||850))}catch(e){}
+let coins=0;try{coins=Math.max(0,Number(localStorage.getItem(COIN_KEY)||0))}catch(e){}
 function renderCoins(){
  try{localStorage.setItem(COIN_KEY,String(coins))}catch(e){}
  const total=document.getElementById('clickerCoinTotal');if(total)total.textContent=coins.toLocaleString('uk-UA');
@@ -535,8 +563,8 @@ function renderCoins(){
 }
 
 const XP_PER_LEVEL=1000;
-let totalXP=6680;
-try{totalXP=Math.max(0,Number(localStorage.getItem('berezhanyTotalXP')||6680))}catch(e){}
+let totalXP=0;
+try{totalXP=Math.max(0,Number(localStorage.getItem('berezhanyTotalXP')||0))}catch(e){}
 // Track actual distinct calendar days the player opens the prototype.
 (function trackVisitDay(){
  const today=new Date().toISOString().slice(0,10);
@@ -598,16 +626,12 @@ if(chosenStreet){
 
 function renderStreetContributors(target,street){
  if(!target)return;
- const base=[
-  {name:'Марко',avatar:'🧢',amount:18500,detail:'Будівництво · вкладник'},
-  {name:'Софія',avatar:'🌿',amount:14200,detail:'Скарбниця · вкладниця'},
-  {name:'Андрій',avatar:'🏅',amount:9700,detail:'Будівництво · вкладник'},
-  {name:'Оля',avatar:'✨',amount:6200,detail:'Скарбниця · вкладниця'}
- ];
  let own=0;try{own=Number(localStorage.getItem('berezhanyPlayerContribution_'+street)||0)}catch(e){}
- if(own>0)base.push({name:'Ти',avatar:'🙂',amount:own,detail:'Твій загальний вклад',me:true});
- base.sort((a,b)=>b.amount-a.amount);
- target.innerHTML=base.slice(0,5).map((p,i)=>'<div class="contributor-row '+(p.me?'me':'')+'"><span class="contributor-place">'+(i+1)+'</span><span class="contributor-avatar">'+p.avatar+'</span><span class="contributor-info"><b>'+p.name+(p.me?' · ти':'')+'</b><small>'+p.detail+'</small></span><span class="contributor-amount">'+p.amount.toLocaleString('uk-UA')+' 🪙</span></div>').join('');
+ if(own>0){
+  target.innerHTML='<div class="contributor-row me"><span class="contributor-place">1</span><span class="contributor-avatar">🙂</span><span class="contributor-info"><b>Ти · локальний профіль</b><small>Твій загальний вклад на цьому пристрої</small></span><span class="contributor-amount">'+own.toLocaleString('uk-UA')+' 🪙</span></div>';
+ }else{
+  target.innerHTML='<div class="empty-demo-state">Поки немає внесків. Станеш першим вкладником! 🌱</div>';
+ }
 }
 const pages={
  tasks:`<section class="section">
@@ -630,14 +654,14 @@ const pages={
  </section>`,
  city:`<section class="section citysection">
  <div class="sectionhead"><h2>Місто Бережани</h2><span class="more">Сезон 01</span></div>
- <div class="cityhero"><div class="cityhero-label">МІСЬКА СПІЛЬНОТА</div><h3>Твоє місто.<br>Твоя вулиця.</h3><p>Об’єднуйся з сусідами, виконуй міські активності та піднімай свою вулицю в рейтингу.</p><div class="cityhero-stats"><div><b>12</b><small>вулиць</small></div><div><b>1 284</b><small>гравці</small></div><div><b>Сезон 01</b><small>до 30 черв.</small></div></div></div>
+ <div class="cityhero"><div class="cityhero-label">МІСЬКА СПІЛЬНОТА</div><h3>Твоє місто.<br>Твоя вулиця.</h3><p>Об’єднуйся з сусідами, виконуй міські активності та піднімай свою вулицю в рейтингу.</p><div class="cityhero-stats"><div><b>24</b><small>вулиці</small></div><div><b>0</b><small>гравці</small></div><div><b>Сезон 01</b><small>до 30 черв.</small></div></div></div>
  <div class="citysectionhead"><h3>Твоя вулиця</h3><span>Твоя команда</span></div>
- <div class="cityownstreet"><div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Шевченка</b><small>Твоя вулиця · Бережани</small></div><span class="citybadge">#3</span></div><div class="citystreet-metrics"><div><b>24 680</b><small>репутації</small></div><div><b>126</b><small>гравців</small></div><div><b>+8%</b><small>за тиждень</small></div></div><div class="cityfund"><span>🏦 Спільна скарбниця</span><b>8 450 🪙</b></div><button class="citywidebtn" data-city="fund">Внести вклад у вулицю <span>＋</span></button>
+ <div class="cityownstreet"><div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Шевченка</b><small>Твоя вулиця · Бережани</small></div><span class="citybadge">—</span></div><div class="citystreet-metrics"><div><b>0</b><small>репутації</small></div><div><b>1</b><small>гравець у макеті</small></div><div><b>—</b><small>за тиждень</small></div></div><div class="cityfund"><span>🏦 Спільна скарбниця</span><b id="cityFundBalance">0 🪙</b></div><button class="citywidebtn" data-city="fund">Внести вклад у вулицю <span>＋</span></button>
  <div class="city-fund-entry" id="cityFundEntry" hidden><label for="cityFundAmount">Скільки монет хочеш внести?</label><div class="city-fund-inputrow"><input id="cityFundAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Наприклад, 2500"><span>🪙</span><button data-cityfund-confirm>Внести</button></div><small>Внесок піде тільки до скарбниці твоєї вулиці.</small></div></div>
  <section class="street-contributors" id="streetContributors">
   <div class="contributors-head"><div><b>💚 Найактивніші вкладники</b><small>Рейтинг гравців твоєї вулиці за внесками</small></div><span>ТОП</span></div>
   <div class="contributors-list" id="streetContributorsList"></div>
-  <div class="contributors-foot">Демо-рейтинг внесків до скарбниці й будівництва. Імена інших гравців — приклад.</div>
+  <div class="contributors-foot">Відображається лише твій локальний внесок. Спільний рейтинг з’явиться після підключення сервера.</div>
  </section>
  <div class="build-card" data-build-stage="0">
   <div class="build-head"><div><span class="build-kicker">СПІЛЬНИЙ ПРОЄКТ</span><h3>🏡 Будівництво вулиці</h3></div><span class="build-level">РІВЕНЬ 1</span></div>
@@ -676,7 +700,7 @@ const pages={
   <div class="shops-note">Вартість проєктів — попередній баланс для великої вулиці. Ціни можна буде налаштувати після тестування кількості активних гравців.</div>
  </div>
  <div class="citysectionhead"><h3>Райони та вулиці</h3><span>Топ команди</span></div>
- <div class="citystreet-list"><div class="citystreet-row"><span class="cityrank">1</span><span class="citydot blue"></span><div><b>Тернопільська</b><small>148 гравців · 31 920 реп.</small></div><strong>+12%</strong></div><div class="citystreet-row"><span class="cityrank">2</span><span class="citydot purple"></span><div><b>Руська</b><small>116 гравців · 27 410 реп.</small></div><strong>+6%</strong></div><div class="citystreet-row yours"><span class="cityrank">3</span><span class="citydot green"></span><div><b>Шевченка <em>ТВОЯ</em></b><small>126 гравців · 24 680 реп.</small></div><strong>+8%</strong></div><div class="citystreet-row"><span class="cityrank">4</span><span class="citydot amber"></span><div><b>Замкова</b><small>94 гравці · 19 850 реп.</small></div><strong>+4%</strong></div></div>
+ <div class="citystreet-list"><div class="empty-demo-state">Рейтинг вулиць з’явиться, коли підключимо спільні дані гравців.</div></div>
  <div class="citysectionhead"><h3>Міські активності</h3><span>Обери дію</span></div>
  <div class="cityactivity"><div class="cityactivity-icon">🧹</div><div><b>Чисте місто</b><small>Виконай 3 добрі справи в грі</small><span class="cityactivity-reward">+120 репутації вулиці</span></div><button data-city="clean">Долучитись</button></div>
  <div class="cityactivity"><div class="cityactivity-icon">🧩</div><div><b>Міська загадка</b><small>Розгадай сьогоднішній ребус</small><span class="cityactivity-reward">+80 XP · +50 🪙</span></div><button data-city="puzzle">Грати</button></div>
@@ -687,13 +711,7 @@ const pages={
  <div class="rankhero"><div class="rankhero-kicker">ЗМАГАННЯ БЕРЕЖАН</div><h3>Хто сьогодні<br>на вершині?</h3><p>Заробляй репутацію та веди свою вулицю до першого місця.</p><div class="rankhero-bottom"><span>До завершення сезону</span><b>18 днів</b></div></div>
  <div class="rankmode"><button class="rankmode-btn active" data-rankmode="streets">Вулиці</button><button class="rankmode-btn" data-rankmode="players">Гравці</button></div>
  <div class="rankfilter"><span>Рейтинг міста</span><span class="ranklive">● ОНОВЛЕНО СЬОГОДНІ</span></div>
- <div class="ranklist-new" data-ranklist="streets">
-  <div class="rankrow-new podium"><div class="ranknum gold">1</div><div class="rankemblem">🏆</div><div class="rankwho"><b>Тернопільська</b><small>148 гравців · +12% цього тижня</small></div><div class="rankscore"><b>31 920</b><small>реп.</small></div></div>
-  <div class="rankrow-new podium"><div class="ranknum silver">2</div><div class="rankemblem">🥈</div><div class="rankwho"><b>Руська</b><small>116 гравців · +6% цього тижня</small></div><div class="rankscore"><b>27 410</b><small>реп.</small></div></div>
-  <div class="rankrow-new you"><div class="ranknum bronze">3</div><div class="rankemblem">🌿</div><div class="rankwho"><b>Шевченка <em>ТВОЯ</em></b><small>126 гравців · +8% цього тижня</small></div><div class="rankscore"><b>24 680</b><small>реп.</small></div></div>
-  <div class="rankrow-new"><div class="ranknum">4</div><div class="rankemblem">🏘️</div><div class="rankwho"><b>Замкова</b><small>94 гравці · +4% цього тижня</small></div><div class="rankscore"><b>19 850</b><small>реп.</small></div></div>
-  <div class="rankrow-new"><div class="ranknum">5</div><div class="rankemblem">🌳</div><div class="rankwho"><b>Лісова</b><small>82 гравці · +3% цього тижня</small></div><div class="rankscore"><b>17 320</b><small>реп.</small></div></div>
- </div>
+ <div class="ranklist-new" data-ranklist="streets"><div class="empty-demo-state">Рейтинг вулиць буде доступний після підключення серверної статистики.</div></div>
  <button class="all-streets-toggle" data-show-all-streets aria-expanded="false">Показати всі вулиці <span>⌄</span></button>
  <div class="ranklist-new all-streets-list" id="allStreetsList" hidden></div>
  <div class="ranklist-new players-rank-wrap" data-ranklist="players" hidden>
@@ -703,31 +721,9 @@ const pages={
    <button class="player-rank-tab" data-player-rank="xp">⚡ За XP</button>
   </div>
   <div class="player-rank-caption" id="playerRankCaption">Гравці з найвищим рівнем</div>
-  <div class="player-rank-board" data-player-board="level">
-   <div class="rankrow-new podium"><div class="ranknum gold">1</div><div class="rankemblem">👑</div><div class="rankwho"><b>GreenFox</b><small>Тернопільська · рівень 28</small></div><div class="rankscore"><b>28</b><small>рівень</small></div></div>
-   <div class="rankrow-new podium"><div class="ranknum silver">2</div><div class="rankemblem">⚡</div><div class="rankwho"><b>BerezhPro</b><small>Руська · рівень 26</small></div><div class="rankscore"><b>26</b><small>рівень</small></div></div>
-   <div class="rankrow-new podium"><div class="ranknum bronze">3</div><div class="rankemblem">🔥</div><div class="rankwho"><b>NightOwl</b><small>Замкова · рівень 24</small></div><div class="rankscore"><b>24</b><small>рівень</small></div></div>
-   <div class="rankrow-new"><div class="ranknum">4</div><div class="rankemblem">🌿</div><div class="rankwho"><b>FoxUA</b><small>Шевченка · рівень 22</small></div><div class="rankscore"><b>22</b><small>рівень</small></div></div>
-   <div class="rankrow-new"><div class="ranknum">5</div><div class="rankemblem">🌙</div><div class="rankwho"><b>Roksolana</b><small>Валова · рівень 21</small></div><div class="rankscore"><b>21</b><small>рівень</small></div></div>
-   <div class="rankrow-new you"><div class="ranknum">128</div><div class="rankemblem">😎</div><div class="rankwho"><b>Ти <em>ТВОЄ МІСЦЕ</em></b><small id="playerLevelRankMeta">Шевченка · рівень 7</small></div><div class="rankscore"><b>7</b><small>рівень</small></div></div>
+  <div class="player-rank-board" data-player-board="level"><div class="empty-demo-state">Поки немає реальних гравців у рейтингу.</div>
   </div>
-  <div class="player-rank-board" data-player-board="money" hidden>
-   <div class="rankrow-new podium"><div class="ranknum gold">1</div><div class="rankemblem">💰</div><div class="rankwho"><b>BerezhPro</b><small>Руська · баланс</small></div><div class="rankscore"><b>985 400</b><small>🪙</small></div></div>
-   <div class="rankrow-new podium"><div class="ranknum silver">2</div><div class="rankemblem">🤑</div><div class="rankwho"><b>GreenFox</b><small>Тернопільська · баланс</small></div><div class="rankscore"><b>812 750</b><small>🪙</small></div></div>
-   <div class="rankrow-new podium"><div class="ranknum bronze">3</div><div class="rankemblem">💎</div><div class="rankwho"><b>NightOwl</b><small>Замкова · баланс</small></div><div class="rankscore"><b>654 200</b><small>🪙</small></div></div>
-   <div class="rankrow-new"><div class="ranknum">4</div><div class="rankemblem">🌿</div><div class="rankwho"><b>FoxUA</b><small>Шевченка · баланс</small></div><div class="rankscore"><b>490 100</b><small>🪙</small></div></div>
-   <div class="rankrow-new"><div class="ranknum">5</div><div class="rankemblem">🌙</div><div class="rankwho"><b>Roksolana</b><small>Валова · баланс</small></div><div class="rankscore"><b>375 600</b><small>🪙</small></div></div>
-   <div class="rankrow-new you"><div class="ranknum">128</div><div class="rankemblem">😎</div><div class="rankwho"><b>Ти <em>ТВОЄ МІСЦЕ</em></b><small>Шевченка · твій баланс</small></div><div class="rankscore"><b>2 340</b><small>🪙</small></div></div>
-  </div>
-  <div class="player-rank-board" data-player-board="xp" hidden>
-   <div class="rankrow-new podium"><div class="ranknum gold">1</div><div class="rankemblem">⚡</div><div class="rankwho"><b>GreenFox</b><small>Тернопільська · досвід</small></div><div class="rankscore"><b>248 600</b><small>XP</small></div></div>
-   <div class="rankrow-new podium"><div class="ranknum silver">2</div><div class="rankemblem">🚀</div><div class="rankwho"><b>BerezhPro</b><small>Руська · досвід</small></div><div class="rankscore"><b>221 450</b><small>XP</small></div></div>
-   <div class="rankrow-new podium"><div class="ranknum bronze">3</div><div class="rankemblem">🔥</div><div class="rankwho"><b>NightOwl</b><small>Замкова · досвід</small></div><div class="rankscore"><b>198 300</b><small>XP</small></div></div>
-   <div class="rankrow-new"><div class="ranknum">4</div><div class="rankemblem">🌿</div><div class="rankwho"><b>FoxUA</b><small>Шевченка · досвід</small></div><div class="rankscore"><b>174 900</b><small>XP</small></div></div>
-   <div class="rankrow-new"><div class="ranknum">5</div><div class="rankemblem">🌙</div><div class="rankwho"><b>Roksolana</b><small>Валова · досвід</small></div><div class="rankscore"><b>153 200</b><small>XP</small></div></div>
-   <div class="rankrow-new you"><div class="ranknum">128</div><div class="rankemblem">😎</div><div class="rankwho"><b>Ти <em>ТВОЄ МІСЦЕ</em></b><small>Шевченка · твій досвід</small></div><div class="rankscore"><b>2 340</b><small>XP</small></div></div>
-  </div>
-  <p class="ranknote">Показано топ-5 та твою позицію. Дані гравців у прототипі демонстраційні.</p>
+  <p class="ranknote">Рейтинг буде заповнюватися реальними даними після підключення сервера.</p>
  </div>
  <div class="rankpersonal"><div class="rankpersonal-icon">📈</div><div><b>Твій прогрес</b><small>За цей тиждень ти піднявся на 12 позицій</small></div><strong>↑ 12</strong></div>
  <p class="ranknote">Усі гравці, назви вулиць і показники — демонстраційні дані макета.</p>
@@ -773,7 +769,20 @@ view.addEventListener('click',e=>{
  if(clicker){
   coins+=1;renderCoins();
   try{localStorage.setItem('berezhanyClickerTotal',String(Number(localStorage.getItem('berezhanyClickerTotal')||0)+1))}catch(e){}
-  const total=view.querySelector('#clickerCoinTotal');if(total){total.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:180});}
+  // Explicit touch/click feedback for Telegram's mobile WebView (where :active can be unreliable).
+  clicker.classList.remove('is-tapped');
+  void clicker.offsetWidth;
+  clicker.classList.add('is-tapped');
+  clicker.addEventListener('animationend',()=>clicker.classList.remove('is-tapped'),{once:true});
+  const plus=document.createElement('span');
+  plus.className='coin-float-plus';
+  plus.textContent='+1 🪙';
+  clicker.appendChild(plus);
+  requestAnimationFrame(()=>plus.classList.add('go'));
+  setTimeout(()=>plus.remove(),700);
+  const coinIcon=clicker.querySelector('.coin-clicker-coin');
+  if(coinIcon&&coinIcon.animate){coinIcon.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(-12deg) scale(1.2)'},{transform:'rotate(10deg) scale(1.08)'},{transform:'rotate(0) scale(1)'}],{duration:240,easing:'ease-out'});}
+  const total=view.querySelector('#clickerCoinTotal');if(total&&total.animate){total.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:180});}
   return;
  }
 
