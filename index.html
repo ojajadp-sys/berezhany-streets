@@ -1183,6 +1183,7 @@ async function telegramGet(path){
 function renderStreetCommunity(state){
  if(!state)return;
  streetCommunityState=state;
+ renderTaskProgress();
  const fund=document.getElementById('cityFundBalance');if(fund)fund.textContent=Number(state.fundBalance||0).toLocaleString('uk-UA')+' 🪙';
  const players=document.getElementById('cityOwnStreetPlayers');if(players)players.textContent=Number(state.players||0).toLocaleString('uk-UA');
  const contributors=document.getElementById('streetContributorsList');
