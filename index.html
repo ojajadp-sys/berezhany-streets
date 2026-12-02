@@ -872,7 +872,7 @@ view.addEventListener('click',async e=>{
   if(open){
    list.dataset.ready='false';
    list.innerHTML='<div class="empty-state">Завантажуємо реальний рейтинг…</div>';
-   fetch('https://berezhany-streets-api.onrender.com/api/leaderboard?metric=streets&limit=100',{cache:'no-store'})
+   fetch('https://berezhany-streets-api.onrender.com/api/leaderboard?metric=streets&limit=50',{cache:'no-store'})
     .then(r=>r.json()).then(data=>{
      if(!data.ok||!Array.isArray(data.rows)||!data.rows.length){
       list.innerHTML='<div class="empty-state">Поки немає реальних даних по вулицях.</div>';return;
