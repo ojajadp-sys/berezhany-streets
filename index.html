@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 /* Clean-start profile for the prototype: clear old seeded demo progress once. */
 (function(){
@@ -469,7 +470,7 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
    <div class="onboarding-privacy" style="text-align:left;line-height:1.55;padding:12px 14px;border-radius:16px;background:#eff8f1;color:#42664e">
     <b>🔒 Безпека профілю</b><br>
     У справжній грі профіль буде прив’язаний до вашого Telegram ID — унікального номера акаунта. Ми не просимо пароль Telegram, SMS-код чи код входу.<br>
-    <small>Зараз це демонстраційний прототип: справжній вхід через Telegram ще не підключено.</small>
+    <small>Увійди через Telegram, щоб завантажити свій профіль із сервера.</small>
    </div>
   </div>
   <div class="onboarding-step" id="onboardingStepStreet" hidden>
@@ -1085,9 +1086,69 @@ streetGrid.innerHTML=onboardingStreets.map(name=>'<button type="button" class="o
 const startOnboarding=document.getElementById('onboardingStart');
 startOnboarding.disabled=!onboardingStreet;
 try{if(localStorage.getItem('berezhanyOnboardingDone')!=='1')onboarding.hidden=false}catch(e){onboarding.hidden=false}
-document.getElementById('onboardingTelegram').addEventListener('click',()=>{
- document.getElementById('onboardingStepWelcome').hidden=true;
- document.getElementById('onboardingStepStreet').hidden=false;
+const API_BASE='https://berezhany-streets-api.onrender.com';
+let telegramInitData='';
+let serverProfile=null;
+const telegramApp=window.Telegram?.WebApp;
+if(telegramApp){telegramApp.ready();telegramApp.expand();telegramInitData=telegramApp.initData||'';}
+function updateStreetUI(street){
+ if(!street)return;
+ const homeStreet=document.getElementById('homeStreetLabel');
+ if(homeStreet)homeStreet.textContent='🟣 вул. '+street;
+ const streetCard=document.querySelector('.streetcard .streettop b');
+ if(streetCard)streetCard.textContent='🟢 '+street;
+ const cityStreet=document.querySelector('.cityown-top b');
+ if(cityStreet)cityStreet.textContent=street;
+}
+async function telegramApi(path,body){
+ const response=await fetch(API_BASE+path,{
+  method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'tma '+telegramInitData},
+  body:JSON.stringify(body||{})
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.message||data.error||'Помилка сервера');
+ return data;
+}
+function applyServerProfile(profile){
+ serverProfile=profile;
+ document.querySelector('.name').textContent=profile.first_name||'Гравець';
+ coins=Math.max(0,Number(profile.coins)||0);
+ totalXP=Math.max(0,Number(profile.xp)||0);
+ try{
+  localStorage.setItem(COIN_KEY,String(coins));
+  localStorage.setItem('berezhanyTotalXP',String(totalXP));
+ }catch(e){}
+ renderCoins();renderXP();
+ if(profile.street){
+  localStorage.setItem('berezhanyChosenStreet',profile.street);
+  localStorage.setItem('berezhanyOnboardingDone','1');
+  updateStreetUI(profile.street);
+  onboarding.hidden=true;
+ }else{
+  localStorage.removeItem('berezhanyOnboardingDone');
+  onboarding.hidden=false;
+  document.getElementById('onboardingStepWelcome').hidden=false;
+  document.getElementById('onboardingStepStreet').hidden=true;
+ }
+}
+async function authenticateTelegram(){
+ if(!telegramInitData)throw new Error('Відкрий гру через Telegram-бота, щоб увійти.');
+ const data=await telegramApi('/api/auth',{});
+ if(!data.ok||!data.profile)throw new Error('Не вдалося отримати профіль.');
+ applyServerProfile(data.profile);
+ return data.profile;
+}
+document.getElementById('onboardingTelegram').addEventListener('click',async()=>{
+ const button=document.getElementById('onboardingTelegram');
+ button.disabled=true;
+ try{
+  const profile=serverProfile||await authenticateTelegram();
+  if(profile.street){onboarding.hidden=true;showToast('З поверненням, '+(profile.first_name||'гравцю')+'!');return;}
+  document.getElementById('onboardingStepWelcome').hidden=true;
+  document.getElementById('onboardingStepStreet').hidden=false;
+ }catch(error){showToast(error.message||'Не вдалося увійти');}
+ finally{button.disabled=false;}
 });
 streetGrid.addEventListener('click',e=>{
  const btn=e.target.closest('[data-onboard-street]');if(!btn)return;
@@ -1097,17 +1158,25 @@ streetGrid.addEventListener('click',e=>{
  });
  startOnboarding.disabled=false;
 });
-startOnboarding.addEventListener('click',()=>{
+startOnboarding.addEventListener('click',async()=>{
  if(!onboardingStreet)return;
- localStorage.setItem('berezhanyChosenStreet',onboardingStreet);
- localStorage.setItem('berezhanyOnboardingDone','1');
- const homeStreet=document.getElementById('homeStreetLabel');
- if(homeStreet)homeStreet.innerHTML='🟣 вул. '+onboardingStreet+' <span id="homeStreetBadges" class="home-street-badges"></span>';
- const streetCard=document.querySelector('.streetcard .streettop b');if(streetCard)streetCard.textContent='🟢 '+onboardingStreet;
- const cityStreet=document.querySelector('.cityown-top b');if(cityStreet)cityStreet.textContent=onboardingStreet;
- onboarding.hidden=true;
- showToast('Ласкаво просимо на вул. '+onboardingStreet+'! 🎉');
+ if(!serverProfile){
+  try{await authenticateTelegram();}
+  catch(error){showToast(error.message||'Спочатку увійди через Telegram');return;}
+ }
+ startOnboarding.disabled=true;
+ try{
+  const data=await telegramApi('/api/profile',{street:onboardingStreet});
+  if(!data.ok||!data.profile)throw new Error('Не вдалося зберегти вулицю.');
+  applyServerProfile(data.profile);
+  showToast('Ласкаво просимо на вул. '+onboardingStreet+'! 🎉');
+ }catch(error){showToast(error.message||'Не вдалося зберегти вулицю');}
+ finally{startOnboarding.disabled=false;}
 });
+// Authenticate silently when the Mini App is opened inside Telegram.
+if(telegramInitData){
+ authenticateTelegram().catch(error=>showToast(error.message||'Не вдалося завантажити профіль'));
+}
 renderXP();
 const themePicker=document.getElementById('themePicker');
 const themeOpen=document.getElementById('themeOpen');
