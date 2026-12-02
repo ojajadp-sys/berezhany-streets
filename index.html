@@ -884,34 +884,6 @@ window.setRankMode=function(mode){
 };
 restoreCachedStreetReputation();
 view.addEventListener('click',async e=>{
- const clicker=e.target.closest('.coin-clicker');
- if(clicker){
-  if(!serverProfile){try{await authenticateTelegram();}catch(error){showToast(error.message||'Увійди через Telegram');return;}}
-  clicker.disabled=true;
-  try{
-   const result=await telegramApi('/api/economy/click',{});
-   if(!result.ok||!result.profile)throw new Error('Не вдалося отримати монету');
-   applyServerProfile(result.profile);
-   if(typeof refreshCommunityData==='function')refreshCommunityData();
-  }catch(error){showToast(error.message||'Монету не зараховано');clicker.disabled=false;return;}
-  clicker.disabled=false;
-  try{localStorage.setItem('berezhanyClickerTotal',String(Number(localStorage.getItem('berezhanyClickerTotal')||0)+1))}catch(e){}
-  clicker.classList.remove('is-tapped');
-  void clicker.offsetWidth;
-  clicker.classList.add('is-tapped');
-  clicker.addEventListener('animationend',()=>clicker.classList.remove('is-tapped'),{once:true});
-  const plus=document.createElement('span');
-  plus.className='coin-float-plus';
-  plus.textContent='+100 🪙';
-  clicker.appendChild(plus);
-  requestAnimationFrame(()=>plus.classList.add('go'));
-  setTimeout(()=>plus.remove(),700);
-  const coinIcon=clicker.querySelector('.coin-clicker-coin');
-  if(coinIcon&&coinIcon.animate){coinIcon.animate([{transform:'rotate(0) scale(1)'},{transform:'rotate(-12deg) scale(1.2)'},{transform:'rotate(10deg) scale(1.08)'},{transform:'rotate(0) scale(1)'}],{duration:240,easing:'ease-out'});}
-  const total=view.querySelector('#clickerCoinTotal');if(total&&total.animate){total.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:180});}
-  return;
- }
-
  const allStreetsToggle=e.target.closest('[data-show-all-streets]');
  if(allStreetsToggle){
   const list=view.querySelector('#allStreetsList');
@@ -1369,10 +1341,41 @@ async function authenticateTelegram(){
  if(!telegramInitData)throw new Error('Відкрий гру через Telegram-бота, щоб увійти.');
  const data=await telegramApi('/api/auth',{});
  if(!data.ok||!data.profile)throw new Error('Не вдалося отримати профіль.');
- applyServerProfile(data.profile);
- if(data.profile.street)await refreshStreetCommunity().catch(()=>{});
- return data.profile;
+ let profile=data.profile;
+ let snapshot={};try{snapshot=JSON.parse(localStorage.getItem('berezhanyProfileSnapshot')||'{}')||{}}catch(e){}
+ const clickerCount=Math.max(0,Number(localStorage.getItem('berezhanyClickerTotal')||0));
+ const oldCoins=Math.max(0,Number(localStorage.getItem(COIN_KEY)||0),Number(snapshot.coins)||0,clickerCount*100);
+ const oldXp=Math.max(0,Number(localStorage.getItem('berezhanyTotalXP')||0),Number(snapshot.xp)||0);
+ if(oldCoins>Number(profile.coins||0)||oldXp>Number(profile.xp||0)){
+  try{
+   const migrated=await telegramApi('/api/profile/migrate-local',{coins:Math.floor(oldCoins),xp:Math.floor(oldXp)});
+   if(migrated.ok&&migrated.profile)profile=migrated.profile;
+  }catch(error){console.warn('Legacy balance migration failed:',error.message);}
+ }
+ applyServerProfile(profile);
+ if(profile.street)await refreshStreetCommunity().catch(()=>{});
+ return profile;
 }
+document.addEventListener('click',async event=>{
+ const clicker=event.target.closest('.coin-clicker');
+ if(!clicker)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if(clicker.dataset.busy==='1')return;
+ clicker.dataset.busy='1';
+ clicker.disabled=true;
+ try{
+  if(!serverProfile)await authenticateTelegram();
+  const result=await telegramApi('/api/economy/click',{});
+  if(!result.ok||!result.profile)throw new Error('Монету не зараховано');
+  applyServerProfile(result.profile);
+  if(typeof window.refreshCommunityData==='function')window.refreshCommunityData();
+  clicker.classList.remove('is-tapped');void clicker.offsetWidth;clicker.classList.add('is-tapped');
+  const plus=document.createElement('span');plus.className='coin-float-plus';plus.textContent='+100 🪙';
+  clicker.appendChild(plus);requestAnimationFrame(()=>plus.classList.add('go'));setTimeout(()=>plus.remove(),700);
+ }catch(error){showToast(error.message||'Не вдалося зарахувати монети');}
+ finally{clicker.dataset.busy='0';clicker.disabled=false;}
+},true);
 document.getElementById('onboardingTelegram').addEventListener('click',async()=>{
  const button=document.getElementById('onboardingTelegram');
  button.disabled=true;
