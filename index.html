@@ -521,8 +521,8 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 <section class="section">
  <div class="sectionhead"><h2>Твоя вулиця</h2><span class="more" data-link="rating">Детальніше ›</span></div>
  <div class="streetcard">
-  <div class="streettop"><b>🟢 Шевченка</b><span class="pill">НОВИЙ ГРАВЕЦЬ</span></div>
-  <div class="streetbottom"><div><strong>0</strong><small>загальна репутація</small></div><div class="miniavatars"><span>🌱</span></div></div>
+  <div class="streettop"><b id="homeStreetName">🟢 Твоя вулиця</b><span class="pill" id="homeStreetRank">НОВА ВУЛИЦЯ</span></div>
+  <div class="streetbottom"><div><strong id="homeStreetReputation">0</strong><small>загальна репутація</small></div><div class="miniavatars"><span>🌱</span></div></div>
  </div>
 </section>
 
@@ -1183,6 +1183,13 @@ async function telegramGet(path){
 function renderStreetCommunity(state){
  if(!state)return;
  streetCommunityState=state;
+ const homeStreetName=document.getElementById('homeStreetName');
+ if(homeStreetName)homeStreetName.textContent='🟢 '+(state.street||serverProfile?.street||'Твоя вулиця');
+ const reputation=Math.max(0,Number(state.reputation)||0);
+ const homeStreetRep=document.getElementById('homeStreetReputation');
+ if(homeStreetRep)homeStreetRep.textContent=reputation.toLocaleString('uk-UA');
+ const homeStreetRank=document.getElementById('homeStreetRank');
+ if(homeStreetRank)homeStreetRank.textContent=reputation>=50000?'ЛЕГЕНДАРНА':reputation>=15000?'ПРЕСТИЖНА':reputation>=5000?'ВІДОМА':reputation>=1000?'ЗРОСТАЮЧА':'НОВА ВУЛИЦЯ';
  renderTaskProgress();
  const fund=document.getElementById('cityFundBalance');if(fund)fund.textContent=Number(state.fundBalance||0).toLocaleString('uk-UA')+' 🪙';
  const players=document.getElementById('cityOwnStreetPlayers');if(players)players.textContent=Number(state.players||0).toLocaleString('uk-UA');
