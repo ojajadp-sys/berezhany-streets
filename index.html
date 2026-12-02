@@ -735,9 +735,22 @@ const pages={
  </section>`
 };
 function taskLocalNumber(key){try{return Number(localStorage.getItem(key)||0)||0}catch(e){return 0}}
+let streetCommunityState=null;
+function serverTaskStamp(id){
+ const stamp=Number(streetCommunityState?.taskClaims?.[String(id)]||0);
+ return Number.isFinite(stamp)?stamp:0;
+}
 function taskClaimedToday(id){
- const stamp=taskLocalNumber('berezhanyTaskClaimed_'+id);
+ const serverStamp=serverTaskStamp(id);
+ const stamp=serverStamp||taskLocalNumber('berezhanyTaskClaimed_'+id);
  return stamp>0 && Date.now()-stamp<24*60*60*1000;
+}
+function taskClaimedThisWeek(id){
+ const stamp=serverTaskStamp(id)||taskLocalNumber('berezhanyTaskClaimed_'+id);
+ if(!stamp)return false;
+ const d=new Date(stamp); d.setHours(0,0,0,0);
+ const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day);
+ return d.toISOString().slice(0,10)===taskWeekKey();
 }
 function taskTodayKey(){return new Date().toISOString().slice(0,10)}
 function taskWeekKey(){
@@ -747,8 +760,7 @@ function taskWeekKey(){
 }
 function renderTaskProgress(){
  const today=taskTodayKey();
- const contributionDay=(()=>{try{return localStorage.getItem('berezhanyTask3ContributionDay')||''}catch(e){return ''}})();
- const contributedToday=contributionDay===today;
+ const contributedToday=Boolean(streetCommunityState?.myContributionToday);
  const loginDone=taskClaimedToday('2');
  const supportDone=taskClaimedToday('3');
  const dailyMissionCount=(loginDone?1:0)+(supportDone?1:0);
@@ -760,10 +772,7 @@ function renderTaskProgress(){
  setProgress('taskLoginCount',null,1,1);
  setProgress('dailyMissionsCount','dailyMissionsBar',dailyMissionCount,2);
  setProgress('streetSupportCount','streetSupportBar',contributedToday?1:0,1);
- const weeklyCount=(()=>{try{
-  const key=taskWeekKey(),savedKey=localStorage.getItem('berezhanyTaskContributionWeek')||'';
-  return savedKey===key?taskLocalNumber('berezhanyTaskContributionWeekTotal'):0;
- }catch(e){return 0}})();
+ const weeklyCount=Math.max(0,Number(streetCommunityState?.myWeeklyContribution)||0);
  setProgress('weeklyContributionCount','weeklyContributionBar',Math.min(1000,weeklyCount),1000);
  const level=Math.min(100,Math.floor(Math.max(totalXP,taskLocalNumber('berezhanyTotalXP'))/XP_PER_LEVEL)+1);
  setProgress('specialLevelCount','specialLevelBar',Math.min(10,level),10,' рівнів');
@@ -793,8 +802,8 @@ function renderTaskProgress(){
    btn.textContent=serverProfile?.weeklyTaskClaimed?'Готово ✓':days>=5?'Забрати':days+'/5';
    btn.disabled=!!serverProfile?.weeklyTaskClaimed||days<5;
   }
-  if(id==='5'){btn.textContent=weeklyCount>=1000?'Забрати':Math.min(1000,weeklyCount).toLocaleString('uk-UA')+'/1000';btn.disabled=weeklyCount<1000||taskClaimedToday('5')}
-  if(id==='6'){btn.textContent=level>=10?'Забрати':level+'/10';btn.disabled=level<10||taskClaimedToday('6')}
+  if(id==='5'){const claimed=taskClaimedThisWeek('5');btn.textContent=claimed?'Готово ✓':weeklyCount>=1000?'Забрати':Math.min(1000,weeklyCount).toLocaleString('uk-UA')+'/1000';btn.disabled=claimed||weeklyCount<1000}
+  if(id==='6'){const claimed=serverTaskStamp('6')>0;btn.textContent=claimed?'Готово ✓':level>=10?'Забрати':level+'/10';btn.disabled=claimed||level<10}
  });
 }
 function activate(tab){
@@ -804,13 +813,13 @@ function activate(tab){
  if(tab==='home'&&window.restoreCommunityStats)window.restoreCommunityStats();
  const savedStreet=localStorage.getItem('berezhanyChosenStreet');
  if(tab==='city'){
-  const playersEl=view.querySelector('#cityOwnStreetPlayers');if(playersEl)playersEl.textContent='0';
-  const coinsEl=view.querySelector('#cityOwnStreetCoins');if(coinsEl)coinsEl.textContent='0';
-  const activeStreet=savedStreet||'Шевченка';
-  const storedFund=Number(localStorage.getItem('berezhanyFund_'+activeStreet)||0);
-  const fundLabel=view.querySelector('#cityFundBalance');
-  if(fundLabel)fundLabel.textContent=(8450+storedFund).toLocaleString('uk-UA')+' 🪙';
-  renderStreetContributors(view.querySelector('#streetContributorsList'),activeStreet);
+  const activeStreet=savedStreet||serverProfile?.street||'';
+  if(activeStreet){
+   const cityStreet=view.querySelector('.cityown-top b');if(cityStreet)cityStreet.textContent=activeStreet;
+   const citySub=view.querySelector('.cityown-top small');if(citySub)citySub.textContent='Твоя вулиця · Бережани';
+  }
+  renderStreetCommunity(streetCommunityState);
+  refreshStreetCommunity().catch(()=>{});
   if(window.refreshCommunityData)window.refreshCommunityData();
  }
  if(savedStreet){
@@ -1002,72 +1011,22 @@ view.addEventListener('click',async e=>{
 
  const customBuildBtn=e.target.closest('[data-build-custom]');
  if(customBuildBtn&&buildCard){
-  let stage=Number(buildCard.dataset.buildStage||0);
-  let project=buildProjects[stage];
   const input=document.getElementById('buildAmount');
-  const raw=Number(input?.value);
-  const collected=Number((document.getElementById('buildCollected')?.textContent||'72000').replace(/\s/g,''));
-  const remaining=Math.max(0,project.target-collected);
-  if(!Number.isFinite(raw)||raw<1){showToast('Введи суму від 1 монети');return;}
-  if(remaining<=0){showToast('Цей проєкт уже завершено');return;}
-  const amount=Math.min(Math.floor(raw),remaining);
-  const activeStreet=localStorage.getItem('berezhanyChosenStreet')||'Шевченка';
-  const playerKey='berezhanyPlayerContribution_'+activeStreet;
-  const playerCurrent=Number(localStorage.getItem(playerKey)||0);
-  localStorage.setItem(playerKey,String(playerCurrent+amount));
+  const raw=Math.floor(Number(input?.value));
+  if(!Number.isSafeInteger(raw)||raw<1){showToast('Введи суму від 1 монети');return;}
+  if(!serverProfile){try{await authenticateTelegram();}catch(error){showToast(error.message||'Увійди через Telegram');return;}}
+  customBuildBtn.disabled=true;
   try{
-   const today=new Date().toISOString().slice(0,10);
-   localStorage.setItem('berezhanyTask3ContributionDay',today);
-   localStorage.setItem('berezhanyTaskContributionTotal',String(Number(localStorage.getItem('berezhanyTaskContributionTotal')||0)+amount));
-   const weekKey=taskWeekKey();
-   if(localStorage.getItem('berezhanyTaskContributionWeek')!==weekKey){
-    localStorage.setItem('berezhanyTaskContributionWeek',weekKey);
-    localStorage.setItem('berezhanyTaskContributionWeekTotal','0');
-   }
-   localStorage.setItem('berezhanyTaskContributionWeekTotal',String(Number(localStorage.getItem('berezhanyTaskContributionWeekTotal')||0)+amount));
-  }catch(e){}
-  renderTaskProgress();
-
-  renderStreetContributors(document.getElementById('streetContributorsList'),activeStreet);
-  let next=collected+amount;
-  const pct=Math.round(next/project.target*100);
-  document.getElementById('buildCollected').textContent=next.toLocaleString('uk-UA');
-  document.getElementById('buildTarget').textContent=project.target.toLocaleString('uk-UA');
-  document.getElementById('buildPercent').textContent=pct;
-  document.getElementById('buildProgressFill').style.width=pct+'%';
-  input.value='';
-  if(next>=project.target){
-   showToast('Проєкт «'+project.name+'» завершено!');
-   stage++;
-   if(stage>=buildProjects.length){
-    buildCard.dataset.buildStage=String(stage);
-    syncBuildRoadmap(stage);
-    updateStreetBadges(stage);
-    document.getElementById('buildProjectTitle').textContent='Усі проєкти завершено!';
-    document.getElementById('buildProjectDesc').textContent='Вулиця пройшла всі етапи розвитку. Далі можна додавати нові цілі.';
-    document.getElementById('buildCurrentName').textContent='🏆 Максимальний розвиток';
-    document.getElementById('buildCollected').textContent=project.target.toLocaleString('uk-UA');
-    document.getElementById('buildTarget').textContent=project.target.toLocaleString('uk-UA');
-    document.getElementById('buildPercent').textContent='100';
-    document.getElementById('buildProgressFill').style.width='100%';
-    customBuildBtn.disabled=true;customBuildBtn.textContent='Усі етапи пройдено';
-   }else{
-    const nextProject=buildProjects[stage];
-    buildCard.dataset.buildStage=String(stage);
-    syncBuildRoadmap(stage);
-    updateStreetBadges(stage);
-    document.querySelector('.build-level').textContent='РІВЕНЬ '+(stage+1);
-    document.getElementById('buildProjectTitle').textContent='Проєкт '+(stage+1)+': '+nextProject.name;
-    document.getElementById('buildProjectDesc').textContent=nextProject.desc+' Спільна ціль — '+nextProject.target.toLocaleString('uk-UA')+' мон.';
-    document.getElementById('buildCurrentName').textContent=nextProject.icon+' '+nextProject.name;
-    document.getElementById('buildCollected').textContent='0';
-    document.getElementById('buildTarget').textContent=nextProject.target.toLocaleString('uk-UA');
-    document.getElementById('buildPercent').textContent='0';
-    document.getElementById('buildProgressFill').style.width='0%';
-    document.querySelector('.build-reward').innerHTML='🎁 <span><b>Нагорода після завершення</b><small>Вулиця отримає новий рівень і бонус</small></span>';
-    if(stage>=10)showToast('Відкрито торгові проєкти!');
-   }
-  }else showToast('Внесено '+amount.toLocaleString('uk-UA')+' мон.');
+   const result=await telegramApi('/api/street/contribute',{amount:raw,purpose:'build'});
+   if(!result.ok||!result.state||!result.profile)throw new Error('Внесок не зараховано');
+   applyServerProfile(result.profile);
+   streetCommunityState=result.state;
+   renderStreetCommunity(result.state);
+   input.value='';
+   showToast('Внесено '+Number(result.amount||0).toLocaleString('uk-UA')+' мон. у будівництво твоєї вулиці');
+   renderTaskProgress();
+  }catch(error){showToast(error.message||'Не вдалося внести монети');}
+  finally{customBuildBtn.disabled=false;}
   return;
  }
  const cityAction=e.target.closest('[data-city]');
@@ -1089,32 +1048,21 @@ view.addEventListener('click',async e=>{
  if(cityFundConfirm){
   const input=view.querySelector('#cityFundAmount');
   const amount=Math.floor(Number(input?.value));
-  if(!Number.isFinite(amount)||amount<1){showToast('Введи суму від 1 монети');return;}
-  const activeStreet=localStorage.getItem('berezhanyChosenStreet')||'Шевченка';
-  const key='berezhanyFund_'+activeStreet;
-  const current=Number(localStorage.getItem(key)||0);
-  localStorage.setItem(key,String(current+amount));
-  const playerKey='berezhanyPlayerContribution_'+activeStreet;
-  const playerCurrent=Number(localStorage.getItem(playerKey)||0);
-  localStorage.setItem(playerKey,String(playerCurrent+amount));
-  const today=new Date().toISOString().slice(0,10);
+  if(!Number.isSafeInteger(amount)||amount<1){showToast('Введи суму від 1 монети');return;}
+  if(!serverProfile){try{await authenticateTelegram();}catch(error){showToast(error.message||'Увійди через Telegram');return;}}
+  cityFundConfirm.disabled=true;
   try{
-   localStorage.setItem('berezhanyTask3ContributionDay',today);
-   localStorage.setItem('berezhanyTaskContributionTotal',String(Number(localStorage.getItem('berezhanyTaskContributionTotal')||0)+amount));
-   const weekKey=taskWeekKey();
-   if(localStorage.getItem('berezhanyTaskContributionWeek')!==weekKey){
-    localStorage.setItem('berezhanyTaskContributionWeek',weekKey);
-    localStorage.setItem('berezhanyTaskContributionWeekTotal','0');
-   }
-   localStorage.setItem('berezhanyTaskContributionWeekTotal',String(Number(localStorage.getItem('berezhanyTaskContributionWeekTotal')||0)+amount));
-  }catch(err){}
-  renderStreetContributors(view.querySelector('#streetContributorsList'),activeStreet);
-  const fundLabel=view.querySelector('#cityFundBalance');
-  if(fundLabel)fundLabel.textContent=(8450+current+amount).toLocaleString('uk-UA')+' 🪙';
-  input.value='';
-  view.querySelector('#cityFundEntry').hidden=true;
-  renderTaskProgress();
-  showToast('Внесено '+amount.toLocaleString('uk-UA')+' 🪙 до скарбниці вул. '+activeStreet);
+   const result=await telegramApi('/api/street/contribute',{amount,purpose:'fund'});
+   if(!result.ok||!result.state||!result.profile)throw new Error('Внесок не зараховано');
+   applyServerProfile(result.profile);
+   streetCommunityState=result.state;
+   renderStreetCommunity(result.state);
+   input.value='';
+   view.querySelector('#cityFundEntry').hidden=true;
+   showToast('Внесено '+Number(result.amount||0).toLocaleString('uk-UA')+' 🪙 до скарбниці вул. '+result.state.street);
+   renderTaskProgress();
+  }catch(error){showToast(error.message||'Не вдалося внести монети');}
+  finally{cityFundConfirm.disabled=false;}
   return;
  }
  const task=e.target.closest('[data-task]');
@@ -1135,11 +1083,11 @@ view.addEventListener('click',async e=>{
   const level=Math.min(100,Math.floor(totalXP/XP_PER_LEVEL)+1);
   let eligible=false,reason='';
   if(id==='2'){eligible=true;} // actual page visit: this handler only exists after the player opened the game
-  else if(id==='3'){eligible=contributionDay===today;if(!eligible)reason='Спочатку реально внеси монети у скарбницю або будівництво своєї вулиці.';}
+  else if(id==='3'){eligible=Boolean(streetCommunityState?.myContributionToday);if(!eligible)reason='Спочатку реально внеси монети у скарбницю або будівництво своєї вулиці.';}
   else if(id==='1'){eligible=dailyDone>=2;if(!eligible)reason='Спершу забери нагороди за вхід у гру та реальний внесок у вулицю.';}
   else if(id==='4'){eligible=Number(serverProfile?.weeklyLoginDays||0)>=5&&!serverProfile?.weeklyTaskClaimed;if(!eligible)reason=serverProfile?.weeklyTaskClaimed?'Нагороду за цей тиждень уже забрано.':'Потрібно зайти у гру 5 різних днів цього тижня. Зараз: '+Number(serverProfile?.weeklyLoginDays||0)+'/5.';}
-  else if(id==='5'){const wk=taskWeekKey();let weekly=0;try{weekly=localStorage.getItem('berezhanyTaskContributionWeek')===wk?Number(localStorage.getItem('berezhanyTaskContributionWeekTotal')||0):0}catch(e){}eligible=weekly>=1000;if(!eligible)reason='Потрібно внести сумарно 1 000 монет у вулицю цього тижня. Зараз: '+Math.min(1000,weekly)+'/1000.';}
-  else if(id==='6'){eligible=level>=10;if(!eligible)reason='Потрібно досягти 10 рівня. Зараз: '+level+'.';}
+  else if(id==='5'){const weekly=Number(streetCommunityState?.myWeeklyContribution||0);eligible=weekly>=1000&&!taskClaimedThisWeek('5');if(!eligible)reason='Потрібно внести сумарно 1 000 монет у вулицю цього тижня. Зараз: '+Math.min(1000,weekly)+'/1000.';}
+  else if(id==='6'){eligible=level>=10&&serverTaskStamp('6')===0;if(!eligible)reason=serverTaskStamp('6')?'Нагороду за це особливе завдання вже отримано.':'Потрібно досягти 10 рівня. Зараз: '+level+'.';}
   else if(id==='7'){eligible=['1','2','3'].every(x=>{try{const stamp=Number(localStorage.getItem('berezhanyTaskClaimed_'+x)||0);return stamp>0&&now-stamp<86400000}catch(e){return false}});if(!eligible)reason='Спочатку виконай і забери нагороди за всі 3 щоденні місії.';}
   if(!eligible){showToast(reason||'Умова завдання ще не виконана');return;}
   if(!serverProfile){
@@ -1152,6 +1100,7 @@ view.addEventListener('click',async e=>{
    applyServerProfile(result.profile);
    if(typeof window.refreshCommunityData==='function')window.refreshCommunityData();
    try{localStorage.setItem(claimedKey,String(now))}catch(e){}
+   await refreshStreetCommunity().catch(()=>{});
    renderTaskProgress();
    if(id==='4'){window.weeklyTaskClaimed=true;updateLoginUI(serverProfile);}
    task.disabled=true;task.textContent='Готово ✓';
@@ -1216,6 +1165,62 @@ async function telegramApi(path,body){
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.message||data.error||'Помилка сервера');
  return data;
+}
+
+async function telegramGet(path){
+ const response=await fetch(API_BASE+path,{method:'GET',headers:{'Authorization':'tma '+telegramInitData},cache:'no-store'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.message||data.error||'Помилка сервера');
+ return data;
+}
+function renderStreetCommunity(state){
+ if(!state)return;
+ streetCommunityState=state;
+ const fund=document.getElementById('cityFundBalance');if(fund)fund.textContent=Number(state.fundBalance||0).toLocaleString('uk-UA')+' 🪙';
+ const players=document.getElementById('cityOwnStreetPlayers');if(players)players.textContent=Number(state.players||0).toLocaleString('uk-UA');
+ const streetCoins=document.getElementById('cityOwnStreetCoins');if(streetCoins)streetCoins.textContent=Number(state.streetCoins||0).toLocaleString('uk-UA');
+ const contributors=document.getElementById('streetContributorsList');
+ if(contributors){
+  if(Array.isArray(state.contributors)&&state.contributors.length){
+   contributors.innerHTML=state.contributors.map((c,i)=>'<div class="contributor-row '+(c.username===serverProfile?.username?'me':'')+'"><span class="contributor-place">'+(i+1)+'</span><span class="contributor-avatar">'+(i===0?'🏅':'🙂')+'</span><span class="contributor-info"><b>'+esc(c.name||'Гравець')+(c.username?' · @'+esc(c.username):'')+'</b><small>Спільний внесок цієї вулиці</small></span><span class="contributor-amount">'+Number(c.amount||0).toLocaleString('uk-UA')+' 🪙</span></div>').join('');
+  }else contributors.innerHTML='<div class="empty-demo-state">Поки немає внесків. Станеш першим вкладником! 🌱</div>';
+ }
+ const card=document.querySelector('.build-card');
+ if(card){
+  const stage=Math.max(0,Number(state.buildStage||0));card.dataset.buildStage=String(stage);
+  const project=state.project;
+  const level=card.querySelector('.build-level');if(level)level.textContent='РІВЕНЬ '+Math.min(14,stage+1);
+  const title=document.getElementById('buildProjectTitle'),desc=document.getElementById('buildProjectDesc'),name=document.getElementById('buildCurrentName');
+  const collected=document.getElementById('buildCollected'),target=document.getElementById('buildTarget'),pct=document.getElementById('buildPercent'),fill=document.getElementById('buildProgressFill');
+  if(project){
+   if(title)title.textContent='Проєкт '+(stage+1)+': '+project.name;
+   if(desc)desc.textContent=project.desc+' Спільна ціль — '+Number(project.target).toLocaleString('uk-UA')+' мон.';
+   if(name)name.textContent=project.icon+' '+project.name;
+   const progress=Math.min(Number(project.target||0),Number(state.buildProgress||0));
+   const percent=project.target?Math.round(progress/project.target*100):0;
+   if(collected)collected.textContent=progress.toLocaleString('uk-UA');
+   if(target)target.textContent=Number(project.target).toLocaleString('uk-UA');
+   if(pct)pct.textContent=String(percent);if(fill)fill.style.width=percent+'%';
+   const input=document.getElementById('buildAmount');if(input)input.max=String(Math.max(1,Number(project.target)-progress));
+  }else{
+   if(title)title.textContent='Усі проєкти завершено!';
+   if(desc)desc.textContent='Вулиця пройшла всі етапи розвитку.';
+   if(name)name.textContent='🏆 Максимальний розвиток';
+   if(collected)collected.textContent='100';if(target)target.textContent='100';if(pct)pct.textContent='100';if(fill)fill.style.width='100%';
+  }
+  card.querySelectorAll('[data-roadmap-index]').forEach(row=>{const idx=Number(row.dataset.roadmapIndex);row.classList.toggle('done',idx<stage);row.classList.toggle('current',idx===stage);const st=row.querySelector('.roadmap-status');if(st)st.textContent=idx<stage?'✓ Готово':idx===stage?'Далі':'🔒';});
+  card.querySelectorAll('[data-shop-index]').forEach(row=>{const idx=Number(row.dataset.shopIndex);row.classList.toggle('shop-done',idx<stage);row.classList.toggle('shop-current',idx===stage);const st=row.querySelector('.shop-state');if(st)st.textContent=idx<stage?'✓ Побудовано':idx===stage?'🟢 Наступний проєкт':'🔒 Відкриється після попереднього';});
+  const badges=card.querySelector('#streetBadges');if(badges){const icons=['🌿','💡','🪑','🌳','🏞️','🏀','🎭','🏛️','🏆','✨','🛒','🛍️','🧺','🏬'];badges.innerHTML=icons.slice(0,stage).map((icon,i)=>'<span class="street-badge" title="Етап '+(i+1)+'">'+icon+'</span>').join('')||'<span class="badge-empty">Завершуйте будівництва, щоб збирати значки</span>';}
+  const badgeCount=document.getElementById('streetBadgeCount');if(badgeCount)badgeCount.textContent=Math.min(14,stage)+' / 14';
+  const legend=document.getElementById('streetLegendBadge');if(legend)legend.hidden=stage<14;
+ }
+ renderTaskProgress();
+}
+async function refreshStreetCommunity(){
+ if(!telegramInitData||!serverProfile?.street)return null;
+ const data=await telegramGet('/api/street/state');
+ if(data.ok&&data.state)renderStreetCommunity(data.state);
+ return data.state||null;
 }
 function dayWord(n){
  const x=Math.abs(Number(n)||0)%100, last=x%10;
@@ -1285,6 +1290,7 @@ async function authenticateTelegram(){
  const data=await telegramApi('/api/auth',{});
  if(!data.ok||!data.profile)throw new Error('Не вдалося отримати профіль.');
  applyServerProfile(data.profile);
+ if(data.profile.street)await refreshStreetCommunity().catch(()=>{});
  return data.profile;
 }
 document.getElementById('onboardingTelegram').addEventListener('click',async()=>{
@@ -1317,6 +1323,7 @@ startOnboarding.addEventListener('click',async()=>{
   const data=await telegramApi('/api/profile',{street:onboardingStreet});
   if(!data.ok||!data.profile)throw new Error('Не вдалося зберегти вулицю.');
   applyServerProfile(data.profile);
+  await refreshStreetCommunity().catch(()=>{});
   if(typeof window.refreshCommunityData==='function')window.refreshCommunityData();
   showToast('Ласкаво просимо на вул. '+onboardingStreet+'! 🎉');
  }catch(error){showToast(error.message||'Не вдалося зберегти вулицю');}
@@ -1326,6 +1333,7 @@ startOnboarding.addEventListener('click',async()=>{
 if(telegramInitData){
  authenticateTelegram().catch(error=>showToast(error.message||'Не вдалося завантажити профіль'));
 }
+setInterval(()=>{if(document.visibilityState==='visible'&&serverProfile?.street)refreshStreetCommunity().catch(()=>{});},10000);
 renderXP();
 const themePicker=document.getElementById('themePicker');
 const themeOpen=document.getElementById('themeOpen');
