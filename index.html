@@ -765,12 +765,18 @@ function activate(tab){
  view.scrollIntoView({behavior:'smooth',block:'start'});
 }
 nav.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.tab)));
-view.addEventListener('click',e=>{
+view.addEventListener('click',async e=>{
  const clicker=e.target.closest('.coin-clicker');
  if(clicker){
-  coins+=1;renderCoins();
+  if(!serverProfile){try{await authenticateTelegram();}catch(error){showToast(error.message||'Увійди через Telegram');return;}}
+  clicker.disabled=true;
+  try{
+   const result=await telegramApi('/api/economy/click',{});
+   if(!result.ok||!result.profile)throw new Error('Не вдалося отримати монету');
+   applyServerProfile(result.profile);
+  }catch(error){showToast(error.message||'Монету не зараховано');clicker.disabled=false;return;}
+  clicker.disabled=false;
   try{localStorage.setItem('berezhanyClickerTotal',String(Number(localStorage.getItem('berezhanyClickerTotal')||0)+1))}catch(e){}
-  // Explicit touch/click feedback for Telegram's mobile WebView (where :active can be unreliable).
   clicker.classList.remove('is-tapped');
   void clicker.offsetWidth;
   clicker.classList.add('is-tapped');
@@ -1049,14 +1055,23 @@ view.addEventListener('click',e=>{
   else if(id==='5'){eligible=contribution>=1000;if(!eligible)reason='Потрібно реально внести сумарно 1 000 монет у вулицю.';}
   else if(id==='6'){eligible=level>=10;if(!eligible)reason='Потрібно досягти 10 рівня. Зараз: '+level+'.';}
   if(!eligible){showToast(reason||'Умова завдання ще не виконана');return;}
-  const rewards={1:{xp:150},2:{xp:50,coins:50},3:{xp:80},4:{xp:500},5:{xp:120},6:{xp:250}};
-  const reward=rewards[id]||{xp:50};
-  try{localStorage.setItem(claimedKey,String(now))}catch(e){}
-  task.disabled=true;task.textContent='Готово ✓';
-  awardXP(reward.xp);
-  if(reward.coins)showToast('+'+reward.xp+' XP та '+reward.coins+' 🪙 (монети демо)');
-  const rewardLabel=task.closest('.questitem')?.querySelector('.questfoot strong');
-  if(rewardLabel&&!rewardLabel.textContent.includes('XP'))rewardLabel.textContent='+'+reward.xp+' XP';
+  if(!serverProfile){
+   try{await authenticateTelegram();}
+   catch(error){showToast(error.message||'Спочатку увійди через Telegram');return;}
+  }
+  try{
+   const result=await telegramApi('/api/economy/claim-task',{taskId:id});
+   if(!result.ok||!result.profile)throw new Error('Нагороду не зараховано');
+   applyServerProfile(result.profile);
+   try{localStorage.setItem(claimedKey,String(now))}catch(e){}
+   task.disabled=true;task.textContent='Готово ✓';
+   const reward=result.reward||{xp:0,coins:0};
+   showToast('+'+(reward.xp||0)+' XP'+(reward.coins?' та +'+reward.coins+' 🪙':'')+' зараховано!');
+   const rewardLabel=task.closest('.questitem')?.querySelector('.questfoot strong');
+   if(rewardLabel&&!rewardLabel.textContent.includes('XP'))rewardLabel.textContent='+'+(reward.xp||0)+' XP';
+  }catch(error){
+   showToast(error.message||'Не вдалося забрати нагороду');
+  }
   return;
  }
  const buy=e.target.closest('[data-buy]');
