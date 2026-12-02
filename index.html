@@ -454,7 +454,7 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 @keyframes coinPlusFloat{0%{opacity:0;transform:translate(-50%,10px) scale(.65)}20%{opacity:1;transform:translate(-50%,-4px) scale(1.12)}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.coin-clicker.is-tapped,.coin-float-plus.go{animation-duration:.12s}}
 
-.empty-demo-state{padding:18px 14px;text-align:center;font-size:12px;line-height:1.5;color:#718078;background:rgba(255,255,255,.48);border:1px dashed #b9cfc0;border-radius:16px;margin:8px 0}
+.empty-state{padding:18px 14px;text-align:center;font-size:12px;line-height:1.5;color:#718078;background:rgba(255,255,255,.48);border:1px dashed #b9cfc0;border-radius:16px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -495,7 +495,7 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 </header>
 <div class="theme-picker" id="themePicker" hidden><div class="theme-backdrop" data-theme-close></div><div class="theme-panel" role="dialog" aria-modal="true" aria-labelledby="themeTitle"><div class="theme-panel-head"><div><small>ПЕРСОНАЛІЗАЦІЯ</small><h3 id="themeTitle">Обери свій колір</h3></div><button class="theme-close" data-theme-close aria-label="Закрити">✕</button></div><p>Змінимо настрій меню — прогрес і дані залишаться без змін.</p><div class="theme-options"><button class="theme-option" data-theme-choice="green"><span class="theme-swatch green-swatch"></span><span><b>М’ятна</b><small>Спокійна зелена</small></span><span class="theme-check">✓</span></button><button class="theme-option" data-theme-choice="blue"><span class="theme-swatch blue-swatch"></span><span><b>Синя</b><small>Прохолодна міська</small></span><span class="theme-check">✓</span></button><button class="theme-option" data-theme-choice="pink"><span class="theme-swatch pink-swatch"></span><span><b>Рожева</b><small>Яскрава, але м’яка</small></span><span class="theme-check">✓</span></button></div><div class="theme-foot">Тему можна змінити будь-коли 🎨</div></div></div>\n<main id="view">
 <div class="stats">
- <div class="stat"><div class="emoji">🔥</div><strong>0</strong><small>Репутація</small></div>
+ <div class="stat"><div class="emoji">⚡</div><strong id="homeTotalXP">0</strong><small>XP</small></div>
  <div class="stat"><div class="emoji">🪙</div><strong>0</strong><small>Монети</small></div>
  <div class="stat"><div class="emoji">👥</div><strong id="homeTotalPlayers">0</strong><small>Гравців</small></div>
 </div>
@@ -525,23 +525,13 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
   <div class="streetbottom"><div><strong>0</strong><small>загальна репутація</small></div><div class="miniavatars"><span>🌱</span></div></div>
  </div>
 </section>
-<section class="section">
- <div class="sectionhead"><h2>Подія дня</h2><span class="more">До кінця дня</span></div>
- <div class="eventcard"><div class="eventmark">⚡</div><div class="eventcopy"><b>Ривок вулиці</b><p>Збери ще 500 репутації разом із командою та отримай бонус.</p><div class="eventbar"><span></span></div><small>0 / 500 репутації</small></div></div>
-</section>
+
 <section class="section">
  <div class="sectionhead"><h2>Останнє досягнення</h2><span class="more">Колекція ›</span></div>
- <div class="empty-demo-state">Твоє перше досягнення ще попереду 🏆</div>
+ <div class="empty-state">Твоє перше досягнення ще попереду 🏆</div>
 </section>
-<section class="section">
- <div class="sectionhead"><h2>Битва вулиць</h2><span class="more" data-link="rating">Рейтинг ›</span></div>
- <div class="ranklist">
-  <div class="rank"><div class="place">1</div><div class="crest" style="background:#dce9df">🟠</div><div><div class="rankname">Тернопільська</div><div class="rankmeta">148 гравців</div></div><div class="points">31 920</div></div>
-  <div class="rank"><div class="place">2</div><div class="crest" style="background:#d4e6d9">🟢</div><div><div class="rankname">Шевченка</div><div class="rankmeta">132 гравці</div></div><div class="points">24 680</div></div>
-  <div class="rank"><div class="place">3</div><div class="crest" style="background:#d6e7dc">🔵</div><div><div class="rankname">Руська</div><div class="rankmeta">116 гравців</div></div><div class="points">22 410</div></div>
- </div>
-</section>
-<div class="notice">Макет гри · рейтинги та спільні показники підключимо до сервера</div>
+
+
 </main>
 <div class="toast" id="toast" role="status"></div>
 <nav>
@@ -549,6 +539,14 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 </nav>
 </div>
 <script>
+(function clearLegacyLocalDemoData(){
+ try{
+  for(let i=localStorage.length-1;i>=0;i--){
+   const key=localStorage.key(i);
+   if(key&&(key.startsWith('berezhanyFund_')||key.startsWith('berezhanyPlayerContribution_')))localStorage.removeItem(key);
+  }
+ }catch(e){}
+})();
 const view=document.getElementById('view');
 const nav=[...document.querySelectorAll('nav button')];
 const toast=document.getElementById('toast');
@@ -593,6 +591,7 @@ function getLevelRole(level){
 function renderXP(){
  const level=Math.min(100,Math.floor(totalXP/XP_PER_LEVEL)+1), within=level===100?XP_PER_LEVEL:totalXP%XP_PER_LEVEL;
  const role=getLevelRole(level);
+ const homeXP=document.getElementById('homeTotalXP');if(homeXP)homeXP.textContent=totalXP.toLocaleString('uk-UA');
  const roleLabel=document.getElementById('playerLevelRole');
  const xpLabel=document.getElementById('playerXPText');
  if(roleLabel){roleLabel.textContent='РІВЕНЬ '+level+' · '+role.icon+' '+role.name;roleLabel.style.color=role.color;}
@@ -625,19 +624,10 @@ if(chosenStreet){
  if(cityStreet)cityStreet.textContent=chosenStreet;
 }
 
-function renderStreetContributors(target,street){
- if(!target)return;
- let own=0;try{own=Number(localStorage.getItem('berezhanyPlayerContribution_'+street)||0)}catch(e){}
- if(own>0){
-  target.innerHTML='<div class="contributor-row me"><span class="contributor-place">1</span><span class="contributor-avatar">🙂</span><span class="contributor-info"><b>Ти · локальний профіль</b><small>Твій загальний вклад на цьому пристрої</small></span><span class="contributor-amount">'+own.toLocaleString('uk-UA')+' 🪙</span></div>';
- }else{
-  target.innerHTML='<div class="empty-demo-state">Поки немає внесків. Станеш першим вкладником! 🌱</div>';
- }
-}
 const pages={
  tasks:`<section class="section">
  <div class="sectionhead"><h2>Завдання</h2><span class="more">Сезон 01</span></div>
- <div class="questhero"><div class="questhero-top"><span class="questtag">ЩОДЕННИЙ ЧЕЛЕНДЖ</span><span class="questtimer">⏳ 12 год</span></div><h3>Зароби репутацію<br>для своєї вулиці!</h3><p>Виконуй завдання, отримуй XP, поступово підвищуй рівень та допомагай команді піднятися в рейтингу.</p><div class="questhero-foot"><span>Прогрес дня</span><b>2 / 5</b></div><div class="questhero-bar"><span></span></div><small>Ще 3 завдання — і забереш бонус +200 XP</small></div>
+ <div class="questhero"><div class="questhero-top"><span class="questtag">ЩОДЕННИЙ ЧЕЛЕНДЖ</span><span class="questtimer">⏳ 12 год</span></div><h3>Зароби репутацію<br>для своєї вулиці!</h3><p>Виконуй завдання, отримуй XP, поступово підвищуй рівень та допомагай команді піднятися в рейтингу.</p><div class="questhero-foot"><span>Щоденні нагороди</span><b>Виконуй завдання</b></div><small>Нагороди за виконані завдання зберігаються у профілі.</small></div>
  <div class="questtabs"><button class="questtab active" data-questtab="daily">Щоденні <span>3</span></button><button class="questtab" data-questtab="weekly">Тижневі <span>2</span></button><button class="questtab" data-questtab="special">Особливі <span>1</span></button></div>
  <div class="questlist" data-questgroup="daily">
   <div class="questitem"><div class="questico">👋</div><div class="questbody"><b>Зайди у гру</b><small>Увійди сьогодні та отримай бонус</small><div class="questprogress"><span style="width:100%"></span></div><div class="questfoot"><span>1 / 1</span><strong>+50 XP · +50 🪙</strong></div></div><button class="questclaim" data-task="2">Забрати</button></div>
@@ -655,64 +645,22 @@ const pages={
  </section>`,
  city:`<section class="section citysection">
  <div class="sectionhead"><h2>Місто Бережани</h2><span class="more">Сезон 01</span></div>
- <div class="cityhero"><div class="cityhero-label">МІСЬКА СПІЛЬНОТА</div><h3>Твоє місто.<br>Твоя вулиця.</h3><p>Об’єднуйся з сусідами, виконуй міські активності та піднімай свою вулицю в рейтингу.</p><div class="cityhero-stats"><div><b>24</b><small>вулиці</small></div><div><b id="cityTotalPlayers">0</b><small>гравців</small></div><div><b>Сезон 01</b><small>до 30 черв.</small></div></div></div>
- <div class="citysectionhead"><h3>Твоя вулиця</h3><span>Твоя команда</span></div>
- <div class="cityownstreet"><div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Шевченка</b><small>Твоя вулиця · Бережани</small></div><span class="citybadge">—</span></div><div class="citystreet-metrics"><div><b>0</b><small>репутації</small></div><div><b>1</b><small>гравець у макеті</small></div><div><b>—</b><small>за тиждень</small></div></div><div class="cityfund"><span>🏦 Спільна скарбниця</span><b id="cityFundBalance">0 🪙</b></div><button class="citywidebtn" data-city="fund">Внести вклад у вулицю <span>＋</span></button>
- <div class="city-fund-entry" id="cityFundEntry" hidden><label for="cityFundAmount">Скільки монет хочеш внести?</label><div class="city-fund-inputrow"><input id="cityFundAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Наприклад, 2500"><span>🪙</span><button data-cityfund-confirm>Внести</button></div><small>Внесок піде тільки до скарбниці твоєї вулиці.</small></div></div>
- <section class="street-contributors" id="streetContributors">
-  <div class="contributors-head"><div><b>💚 Найактивніші вкладники</b><small>Рейтинг гравців твоєї вулиці за внесками</small></div><span>ТОП</span></div>
-  <div class="contributors-list" id="streetContributorsList"></div>
-  <div class="contributors-foot">Відображається лише твій локальний внесок. Спільний рейтинг з’явиться після підключення сервера.</div>
- </section>
- <div class="build-card" data-build-stage="0">
-  <div class="build-head"><div><span class="build-kicker">СПІЛЬНИЙ ПРОЄКТ</span><h3>🏡 Будівництво вулиці</h3></div><span class="build-level">РІВЕНЬ 1</span></div>
-  <p class="build-desc">Разом облаштуйте затишний сквер для Шевченка. Кожен внесок наближає вулицю до нового вигляду!</p>
-  <div class="build-text-preview"><div><b id="buildProjectTitle">Проєкт 1: Сквер вулиці</b><p id="buildProjectDesc">Облаштування затишного місця для відпочинку мешканців. Спільна ціль — 100 000 мон.</p></div><span>🌿</span></div>
-  <div class="build-progresshead"><b id="buildCurrentName">🌿 Сквер вулиці</b><strong><span id="buildPercent">0</span>%</strong></div>
-  <div class="build-progress"><span id="buildProgressFill" style="width:0%"></span></div>
-  <div class="build-foot"><small><span id="buildCollected">0</span> / <span id="buildTarget">100 000</span> 🪙</small><small>Спільна мета</small></div>
-  <div class="build-custom-contribute"><label for="buildAmount">Введи суму внеску</label><div class="build-amount-row"><input id="buildAmount" type="number" min="1" max="28000" step="1" value="1000" inputmode="numeric" placeholder="Наприклад, 5000"><span>мон.</span><button type="button" data-build-custom>Внести</button></div><small>Від 1 монети — не більше залишку до цілі.</small></div>
-  <div class="build-reward">🎁 <span><b>Нагорода після завершення</b><small>Новий декор · +5% до бонусу дня</small></span></div>
-  <div class="street-badges-panel"><div class="street-badges-head"><b>🏅 Значки вулиці</b><span id="streetBadgeCount">0 / 14</span></div><div id="streetBadges" class="street-badges"><span class="badge-empty">Завершуйте будівництва, щоб збирати значки</span></div><div id="streetLegendBadge" class="street-legend-badge" hidden>🏅 Вулиця-легенда — усі проєкти завершено!</div></div>
+ <p class="citynote">Показники оновлюються з бази гри. Тут відображаються лише зареєстровані гравці та їхні монети.</p>
+ <div class="citysectionhead"><h3>Твоя вулиця</h3><span>Команда</span></div>
+ <div class="cityownstreet">
+  <div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Твоя вулиця</b><small>Бережани</small></div><span class="citybadge">LIVE</span></div>
+  <div class="citystreet-metrics"><div><b id="cityOwnStreetPlayers">0</b><small>гравців на вулиці</small></div><div><b id="cityOwnStreetCoins">0</b><small>монет на вулиці</small></div></div>
  </div>
- <div class="street-build-roadmap">
-  <div class="shops-title"><div><span class="build-kicker">ПЛАН РОЗВИТКУ</span><h3>🏗️ Наступні будівництва</h3></div><span class="shops-count">10 етапів</span></div>
-  <p class="shops-intro">Завершуйте проєкти по черзі — кожен відкриває нову ціль для мешканців.</p>
-  <div class="roadmap-row current" data-roadmap-index="0"><span class="roadmap-num">1</span><div><b>Сквер вулиці</b><small>Затишна зона відпочинку · 100 000 🪙</small></div><span class="roadmap-status">Далі</span></div>
-  <div class="roadmap-row" data-roadmap-index="1"><span class="roadmap-num">2</span><div><b>Вуличне освітлення</b><small>Освітлені вулиці та новий статус · 250 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="2"><span class="roadmap-num">3</span><div><b>Майданчик для відпочинку</b><small>Командні завдання · 500 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="3"><span class="roadmap-num">4</span><div><b>Зелена алея</b><small>Бонус до внесків у скарбницю · 1 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="4"><span class="roadmap-num">5</span><div><b>Парк вулиці</b><small>Нові щотижневі активності · 2 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="5"><span class="roadmap-num">6</span><div><b>Спортивний майданчик</b><small>Вуличні міні-змагання · 4 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="6"><span class="roadmap-num">7</span><div><b>Культурний майданчик</b><small>Події та міські вікторини · 7 500 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="7"><span class="roadmap-num">8</span><div><b>Громадський центр</b><small>Розширені командні цілі · 12 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="8"><span class="roadmap-num">9</span><div><b>Площа досягнень</b><small>Зала слави мешканців · 20 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-row" data-roadmap-index="9"><span class="roadmap-num">10</span><div><b>Символ вулиці</b><small>Унікальний титул і престиж · 35 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
-  <div class="roadmap-after">Після 10-го етапу відкриваються торгові проєкти: АТБ, Фора, Копійочка та Аврора.</div>
- </div>
- <div class="street-shops">
-  <div class="shops-title"><div><span class="build-kicker">НАСТУПНІ ЕТАПИ</span><h3>🏪 Магазини вулиці</h3></div><span class="shops-count">4 проєкти</span></div>
-  <p class="shops-intro">Після облаштування скверу мешканці зможуть розвивати торгову частину вулиці. Кожен магазин — окремий спільний проєкт.</p>
-  <div class="shop-project" data-shop-index="10"><span class="shop-icon">🛒</span><div class="shop-info"><b>АТБ</b><small>Продуктовий магазин · 50 000 000 🪙</small><div class="shop-state">🔒 Відкриється після 10-го етапу</div></div></div>
-  <div class="shop-project" data-shop-index="11"><span class="shop-icon">🛍️</span><div class="shop-info"><b>Фора</b><small>Супермаркет · 75 000 000 🪙</small><div class="shop-state">🔒 Потрібен попередній проєкт</div></div></div>
-  <div class="shop-project" data-shop-index="12"><span class="shop-icon">🧺</span><div class="shop-info"><b>Копійочка</b><small>Магазин щоденних товарів · 100 000 000 🪙</small><div class="shop-state">🔒 Потрібен попередній проєкт</div></div></div>
-  <div class="shop-project" data-shop-index="13"><span class="shop-icon">🏬</span><div class="shop-info"><b>Аврора</b><small>Магазин товарів для дому · 150 000 000 🪙</small><div class="shop-state">🔒 Потрібен попередній проєкт</div></div></div>
-  <div class="shops-note">Назви магазинів наведені як ідеї для ігрових проєктів — це не офіційні партнерства з мережами.</div>
-  <div class="shops-note">Вартість проєктів — попередній баланс для великої вулиці. Ціни можна буде налаштувати після тестування кількості активних гравців.</div>
- </div>
- <div class="citysectionhead"><h3>Райони та вулиці</h3><span>Топ команди</span></div>
- <div class="citystreet-list"><div class="empty-demo-state">Рейтинг вулиць з’явиться, коли підключимо спільні дані гравців.</div></div>
- <div class="citysectionhead"><h3>Міські активності</h3><span>Обери дію</span></div>
- <div class="cityactivity"><div class="cityactivity-icon">🧹</div><div><b>Чисте місто</b><small>Виконай 3 добрі справи в грі</small><span class="cityactivity-reward">+120 репутації вулиці</span></div><button data-city="clean">Долучитись</button></div>
- <div class="cityactivity"><div class="cityactivity-icon">🧩</div><div><b>Міська загадка</b><small>Розгадай сьогоднішній ребус</small><span class="cityactivity-reward">+80 XP · +50 🪙</span></div><button data-city="puzzle">Грати</button></div>
- <p class="citynote">Усі назви вулиць і показники тут — демонстраційні. Реальний перелік та статистику додамо перед запуском.</p>
+ <div class="citysectionhead"><h3>Рейтинг вулиць</h3><span>Реальні дані</span></div>
+ <div class="ranklist-new" data-ranklist="streets"><div class="empty-state">Завантажуємо дані з сервера…</div></div>
+ <p class="citynote">Якщо вулиця ще не має гравців, її показники будуть нульовими.</p>
  </section>`,
  rating:`<section class="section rankpage">
  <div class="sectionhead"><h2>Рейтинг</h2><span class="more">Сезон 01</span></div>
- <div class="rankhero"><div class="rankhero-kicker">ЗМАГАННЯ БЕРЕЖАН</div><h3>Хто сьогодні<br>на вершині?</h3><p>Заробляй репутацію та веди свою вулицю до першого місця.</p><div class="rankhero-bottom"><span>До завершення сезону</span><b>18 днів</b></div></div>
+ <div class="rankhero"><div class="rankhero-kicker">ЗМАГАННЯ БЕРЕЖАН</div><h3>Хто сьогодні<br>на вершині?</h3><p>Заробляй репутацію та веди свою вулицю до першого місця.</p></div>
  <div class="rankmode"><button class="rankmode-btn active" data-rankmode="streets">Вулиці</button><button class="rankmode-btn" data-rankmode="players">Гравці</button></div>
  <div class="rankfilter"><span>Рейтинг міста</span><span class="ranklive">● ОНОВЛЮЄТЬСЯ АВТОМАТИЧНО</span></div>
- <div class="ranklist-new" data-ranklist="streets"><div class="empty-demo-state">Завантажуємо рейтинг вулиць…</div></div>
+ <div class="ranklist-new" data-ranklist="streets"><div class="empty-state">Завантажуємо рейтинг вулиць…</div></div>
  <button class="all-streets-toggle" data-show-all-streets aria-expanded="false">Показати всі вулиці <span>⌄</span></button>
  <div class="ranklist-new all-streets-list" id="allStreetsList" hidden></div>
  <div class="ranklist-new players-rank-wrap" data-ranklist="players" hidden>
@@ -722,38 +670,37 @@ const pages={
    <button class="player-rank-tab" data-player-rank="xp">⚡ За XP</button>
   </div>
   <div class="player-rank-caption" id="playerRankCaption">Гравці з найвищим рівнем</div>
-  <div class="player-rank-board" data-player-board="level"><div class="empty-demo-state">Завантажуємо рейтинг…</div></div>
-  <div class="player-rank-board" data-player-board="money" hidden><div class="empty-demo-state">Завантажуємо рейтинг…</div></div>
-  <div class="player-rank-board" data-player-board="xp" hidden><div class="empty-demo-state">Завантажуємо рейтинг…</div></div>
+  <div class="player-rank-board" data-player-board="level"><div class="empty-state">Завантажуємо рейтинг…</div></div>
+  <div class="player-rank-board" data-player-board="money" hidden><div class="empty-state">Завантажуємо рейтинг…</div></div>
+  <div class="player-rank-board" data-player-board="xp" hidden><div class="empty-state">Завантажуємо рейтинг…</div></div>
   <p class="ranknote">Рейтинг показує реальні дані гравців і оновлюється автоматично.</p>
  </div>
- <div class="rankpersonal"><div class="rankpersonal-icon">📈</div><div><b>Твій прогрес</b><small>За цей тиждень ти піднявся на 12 позицій</small></div><strong>↑ 12</strong></div>
+ 
  <p class="ranknote">Монети та XP беруться зі спільної бази гри.</p>
  </section>`,
  shop:`<section class="section starshop">
- <div class="sectionhead"><h2>Магазин</h2><span class="more">Telegram Stars ⭐</span></div>
+ <div class="sectionhead"><h2>Магазин</h2><span class="more">Незабаром ⭐</span></div>
  <div class="starshop-hero"><div class="starshop-tag">ПІДТРИМАЙ ГРУ</div><h3>Трохи зірок —<br>більше можливостей</h3><p>Купуй корисні бонуси, косметику та допомагай розвитку гри.</p><div class="starshop-note">Оплата в повній версії проходитиме через Telegram Stars.</div></div>
  <div class="starshop-head"><h3>Корисні бонуси</h3><span>Разові покупки</span></div>
- <div class="starproduct"><div class="starproduct-icon">🗓️</div><div class="starproduct-body"><b>Відновити пропущений день</b><small>Збережи серію входів, якщо одного дня не зміг зайти. 1 відновлення.</small><div class="starproduct-foot"><span class="starprice">⭐ 10</span><button data-starbuy="restore">Купити</button></div></div></div>
- <div class="starproduct"><div class="starproduct-icon">⚡</div><div class="starproduct-body"><b>Подвійний досвід</b><small>Отримуй x2 XP за ігрові активності протягом 24 годин.</small><div class="starproduct-foot"><span class="starprice">⭐ 25</span><button data-starbuy="xp">Купити</button></div></div></div>
- <div class="starproduct"><div class="starproduct-icon">🏅</div><div class="starproduct-body"><b>Буст репутації вулиці</b><small>+50% репутації для твоєї вулиці на 24 години.</small><div class="starproduct-foot"><span class="starprice">⭐ 50</span><button data-starbuy="street">Купити</button></div></div></div>
- <div class="starproduct"><div class="starproduct-icon">🎨</div><div class="starproduct-body"><b>Рідкісна рамка профілю</b><small>Особлива м’ятна рамка, щоб виділити свій профіль.</small><div class="starproduct-foot"><span class="starprice">⭐ 50</span><button data-starbuy="frame">Купити</button></div></div></div>
- <div class="starproduct"><div class="starproduct-icon">🛣️</div><div class="starproduct-body"><b>Змінити свою вулицю</b><small>Обери іншу вулицю Бережан і перейди до її команди. Зміна вулиці доступна за бажанням.</small><div class="starproduct-foot"><span class="starprice">⭐ 100</span><button data-starbuy="changeStreet">Обрати</button></div></div></div>
+ <div class="starproduct"><div class="starproduct-icon">🗓️</div><div class="starproduct-body"><b>Відновити пропущений день</b><small>Збережи серію входів, якщо одного дня не зміг зайти. 1 відновлення.</small><div class="starproduct-foot"><span class="starprice">⭐ 10</span><button data-starbuy="restore" disabled>Незабаром</button></div></div></div>
+ <div class="starproduct"><div class="starproduct-icon">⚡</div><div class="starproduct-body"><b>Подвійний досвід</b><small>Отримуй x2 XP за ігрові активності протягом 24 годин.</small><div class="starproduct-foot"><span class="starprice">⭐ 25</span><button data-starbuy="xp" disabled>Незабаром</button></div></div></div>
+ <div class="starproduct"><div class="starproduct-icon">🏅</div><div class="starproduct-body"><b>Буст репутації вулиці</b><small>+50% репутації для твоєї вулиці на 24 години.</small><div class="starproduct-foot"><span class="starprice">⭐ 50</span><button data-starbuy="street" disabled>Незабаром</button></div></div></div>
+ <div class="starproduct"><div class="starproduct-icon">🎨</div><div class="starproduct-body"><b>Рідкісна рамка профілю</b><small>Особлива м’ятна рамка, щоб виділити свій профіль.</small><div class="starproduct-foot"><span class="starprice">⭐ 50</span><button data-starbuy="frame" disabled>Незабаром</button></div></div></div>
+ <div class="starproduct"><div class="starproduct-icon">🛣️</div><div class="starproduct-body"><b>Змінити свою вулицю</b><small>Обери іншу вулицю Бережан і перейди до її команди. Зміна вулиці доступна за бажанням.</small><div class="starproduct-foot"><span class="starprice">⭐ 100</span><button data-starbuy="changeStreet" disabled>Незабаром</button></div></div></div>
  <div id="streetChangePanel" class="street-change-panel" hidden></div>
- <div class="starshop-footer"><span>⭐</span><div><b>Бонуси не дають переваги в реальному житті</b><small>У макеті покупки демонстраційні. Оплату та видачу предметів підключимо під час розробки.</small></div></div>
+ <div class="starshop-footer"><span>⭐</span><div><b>Бонуси не дають переваги в реальному житті</b><small>Покупки та видача предметів ще не активовані.</small></div></div>
  </section>`
 };
 function activate(tab){
  nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  view.innerHTML=tab==='home'?homeHTML:pages[tab];
  renderXP();renderCoins();
+ if(tab==='home'&&window.restoreCommunityStats)window.restoreCommunityStats();
  const savedStreet=localStorage.getItem('berezhanyChosenStreet');
  if(tab==='city'){
-  const activeStreet=savedStreet||'Шевченка';
-  const storedFund=Number(localStorage.getItem('berezhanyFund_'+activeStreet)||0);
-  const fundLabel=view.querySelector('.cityfund b');
-  if(fundLabel)fundLabel.textContent=(8450+storedFund).toLocaleString('uk-UA')+' 🪙';
-  renderStreetContributors(view.querySelector('#streetContributorsList'),activeStreet);
+  const playersEl=view.querySelector('#cityOwnStreetPlayers');if(playersEl)playersEl.textContent='0';
+  const coinsEl=view.querySelector('#cityOwnStreetCoins');if(coinsEl)coinsEl.textContent='0';
+  if(window.refreshCommunityData)window.refreshCommunityData();
  }
  if(savedStreet){
   const homeStreet=view.querySelector('#homeStreetLabel');
@@ -802,11 +749,18 @@ view.addEventListener('click',async e=>{
   allStreetsToggle.setAttribute('aria-expanded',String(open));
   allStreetsToggle.innerHTML=open?'Сховати список вулиць <span>⌄</span>':'Показати всі вулиці <span>⌄</span>';
   list.hidden=!open;
-  if(open&&!list.dataset.ready){
-   const allStreetNames=['площа Ринок','Банкова','Валова','Вірменська','Руська','Костельна','Замкова','Шевченка','Степана Бандери','Тернопільська','Рогатинська','Львівська','Грушевського','Чорновола','Івана Франка','Братів Лепких','Богдана Хмельницького','Міцкевича','Садова','Привокзальна','Червона','Січових Стрільців','Бережанська','Лесі Українки'];
-   const selectedStreet=localStorage.getItem('berezhanyChosenStreet')||'Шевченка';
-   list.innerHTML=allStreetNames.map((name,index)=>'<div class="rankrow-new '+(name===selectedStreet?'you':'')+'"><div class="ranknum">'+(index+1)+'</div><div class="rankemblem">🏘️</div><div class="rankwho"><b>'+name+(name===selectedStreet?' <em>ТВОЯ</em>':'')+'</b><small>Вулиця Бережан · демо-дані</small></div><div class="rankscore"><b>'+(24800-index*735).toLocaleString('uk-UA')+'</b><small>реп.</small></div></div>').join('');
-   list.dataset.ready='true';
+  if(open){
+   list.dataset.ready='false';
+   list.innerHTML='<div class="empty-state">Завантажуємо реальний рейтинг…</div>';
+   fetch('https://berezhany-streets-api.onrender.com/api/leaderboard?metric=streets&limit=100',{cache:'no-store'})
+    .then(r=>r.json()).then(data=>{
+     if(!data.ok||!Array.isArray(data.rows)||!data.rows.length){
+      list.innerHTML='<div class="empty-state">Поки немає реальних даних по вулицях.</div>';return;
+     }
+     const selectedStreet=localStorage.getItem('berezhanyChosenStreet')||'';
+     list.innerHTML=data.rows.map((s,index)=>'<div class="rankrow-new '+(s.street===selectedStreet?'you':'')+'"><div class="ranknum">'+(index+1)+'</div><div class="rankemblem">🏘️</div><div class="rankwho"><b>'+esc(s.street)+(s.street===selectedStreet?' <em>ТВОЯ</em>':'')+'</b><small>'+fmt(s.players)+' гравців · монети з бази</small></div><div class="rankscore"><b>'+fmt(s.coins)+'</b><small>🪙</small></div></div>').join('');
+     list.dataset.ready='true';
+    }).catch(()=>{list.innerHTML='<div class="empty-state">Не вдалося завантажити рейтинг. Спробуй ще раз.</div>';});
   }
   if(open)list.scrollIntoView({behavior:'smooth',block:'nearest'});
   return;
@@ -1007,30 +961,10 @@ view.addEventListener('click',async e=>{
    if(!panel.hidden){panel.querySelector('input').focus();panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
    return;
   }
-  const messages={clean:'Міська активність «Чисте місто» — демо-завдання.',puzzle:'Міська загадка скоро відкриється!',info:'Статистика вулиці наведена для демонстрації.'};
+  const messages={clean:'Міські активності ще не підключені до сервера.',puzzle:'Міська загадка ще не підключена.',info:'Статистика показує дані з сервера.'};
   if(action==='clean') cityAction.textContent='Ти долучився!';
   else if(action==='puzzle') cityAction.textContent='Загадку відкрито!';
-  showToast(messages[action]||'Це демонстраційна дія');
-  return;
- }
- const cityFundConfirm=e.target.closest('[data-cityfund-confirm]');
- if(cityFundConfirm){
-  const input=view.querySelector('#cityFundAmount');
-  const amount=Math.floor(Number(input.value));
-  if(!Number.isFinite(amount)||amount<1){showToast('Введи суму від 1 монети');return;}
-  const activeStreet=localStorage.getItem('berezhanyChosenStreet')||'Шевченка';
-  const key='berezhanyFund_'+activeStreet;
-  const current=Number(localStorage.getItem(key)||0);
-  localStorage.setItem(key,String(current+amount));
-  const playerKey='berezhanyPlayerContribution_'+activeStreet;
-  const playerCurrent=Number(localStorage.getItem(playerKey)||0);
-  localStorage.setItem(playerKey,String(playerCurrent+amount));
-  renderStreetContributors(view.querySelector('#streetContributorsList'),activeStreet);
-  const fundLabel=view.querySelector('.cityfund b');
-  if(fundLabel)fundLabel.textContent=(8450+current+amount).toLocaleString('uk-UA')+' 🪙';
-  input.value='';
-  view.querySelector('#cityFundEntry').hidden=true;
-  showToast('Внесено '+amount.toLocaleString('uk-UA')+' 🪙 до скарбниці вул. '+activeStreet);
+  showToast(messages[action]||'Активність ще не підключена до сервера.');
   return;
  }
  const task=e.target.closest('[data-task]');
@@ -1078,8 +1012,8 @@ view.addEventListener('click',async e=>{
   return;
  }
  const buy=e.target.closest('[data-buy]');
- if(buy){buy.textContent='Придбано ✓';buy.disabled=true;showToast('Покупка тестова — монети не списуються');return;}
- if(e.target.closest('[data-city]'))showToast('Інформація про вулицю — демо');
+ if(buy){showToast('Покупки ще не підключені.');return;}
+
 });
 
 // Daily task cooldown: each task reward can be claimed once every 24 hours.
@@ -1225,13 +1159,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!themePicker.hidden
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  async function getJSON(path){const r=await fetch(api+path,{cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Помилка статистики');return d;}
  function setPlayerCount(count){
-  const home=document.getElementById('homeTotalPlayers');if(home)home.textContent=fmt(count);
-  document.querySelectorAll('#cityTotalPlayers').forEach(el=>el.textContent=fmt(count));
-  document.querySelectorAll('.cityhero-stats div:nth-child(2) b').forEach(el=>el.textContent=fmt(count));
+  const safeCount=Math.max(0,Number(count)||0);
+  try{localStorage.setItem('berezhanyCommunityPlayerCount',String(safeCount));}catch(e){}
+  window.communityPlayerCount=safeCount;
+  const home=document.getElementById('homeTotalPlayers');if(home)home.textContent=fmt(safeCount);
+  document.querySelectorAll('#cityTotalPlayers').forEach(el=>el.textContent=fmt(safeCount));
+ }
+ window.restoreCommunityStats=function(){
+  let cached=Number(window.communityPlayerCount||0);
+  try{cached=Math.max(cached,Number(localStorage.getItem('berezhanyCommunityPlayerCount')||0));}catch(e){}
+  setPlayerCount(cached);
+  if(window.refreshCommunityData)window.refreshCommunityData();
  }
  function renderPlayers(metric,rows){
   const board=document.querySelector('[data-player-board="'+metric+'"]');if(!board)return;
-  if(!rows.length){board.innerHTML='<div class="empty-demo-state">Поки що гравців немає. Увійди в гру через Telegram — і з’явишся в рейтингу.</div>';return;}
+  if(!rows.length){board.innerHTML='<div class="empty-state">Поки що гравців немає. Увійди в гру через Telegram — і з’явишся в рейтингу.</div>';return;}
   const scoreKey=metric==='money'?'coins':metric==='xp'?'xp':'level';
   const scoreLabel=metric==='money'?'🪙':metric==='xp'?'XP':'рів.';
   board.innerHTML=rows.map((p,i)=>{
@@ -1243,8 +1185,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!themePicker.hidden
  }
  function renderStreets(rows){
   const board=document.querySelector('[data-ranklist="streets"]');if(!board)return;
-  if(!rows.length){board.innerHTML='<div class="empty-demo-state">Поки ніхто не обрав вулицю для рейтингу.</div>';return;}
+  if(!rows.length){board.innerHTML='<div class="empty-state">Поки немає даних про гравців на вулицях.</div>';return;}
   board.innerHTML=rows.map((s,i)=>'<div class="rankrow-new"><div class="ranknum '+(i===0?'gold':i===1?'silver':i===2?'bronze':'')+'">'+(i+1)+'</div><div class="rankemblem">🏘️</div><div class="rankwho"><b>'+esc(s.street)+'</b><small>'+fmt(s.players)+' гравців · разом монет</small></div><div class="rankscore"><b>'+fmt(s.coins)+'</b><small>🪙</small></div></div>').join('');
+  const ownStreet=localStorage.getItem('berezhanyChosenStreet')||'';
+  const ownRow=rows.find(s=>s.street===ownStreet);
+  const ownPlayers=document.getElementById('cityOwnStreetPlayers');if(ownPlayers)ownPlayers.textContent=fmt(ownRow?ownRow.players:0);
+  const ownCoins=document.getElementById('cityOwnStreetCoins');if(ownCoins)ownCoins.textContent=fmt(ownRow?ownRow.coins:0);
  }
  let refreshing=false;
  window.refreshCommunityData=async function(){
@@ -1261,6 +1207,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!themePicker.hidden
    console.warn('Community data refresh failed:',err.message);
   }finally{refreshing=false;}
  };
+ window.restoreCommunityStats();
  window.refreshCommunityData();
  setInterval(()=>{if(document.visibilityState==='visible')window.refreshCommunityData();},20000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')window.refreshCommunityData();});
