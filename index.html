@@ -650,6 +650,49 @@ const pages={
  <div class="cityownstreet">
   <div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Твоя вулиця</b><small>Бережани</small></div><span class="citybadge">LIVE</span></div>
   <div class="citystreet-metrics"><div><b id="cityOwnStreetPlayers">0</b><small>гравців на вулиці</small></div><div><b id="cityOwnStreetCoins">0</b><small>монет на вулиці</small></div></div>
+  <div class="cityfund"><span>🏦 Спільна скарбниця</span><b id="cityFundBalance">0 🪙</b></div><button class="citywidebtn" data-city="fund">Внести вклад у вулицю <span>＋</span></button>
+ <div class="city-fund-entry" id="cityFundEntry" hidden><label for="cityFundAmount">Скільки монет хочеш внести?</label><div class="city-fund-inputrow"><input id="cityFundAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Наприклад, 2500"><span>🪙</span><button data-cityfund-confirm>Внести</button></div><small>Внесок піде тільки до скарбниці твоєї вулиці.</small></div></div>
+ </div>
+ <section class="street-contributors" id="streetContributors">
+  <div class="contributors-head"><div><b>💚 Найактивніші вкладники</b><small>Рейтинг гравців твоєї вулиці за внесками</small></div><span>ТОП</span></div>
+  <div class="contributors-list" id="streetContributorsList"></div>
+  <div class="contributors-foot">Відображається лише твій локальний внесок. Спільний рейтинг з’явиться після підключення сервера.</div>
+ </section>
+ <div class="build-card" data-build-stage="0">
+  <div class="build-head"><div><span class="build-kicker">СПІЛЬНИЙ ПРОЄКТ</span><h3>🏡 Будівництво вулиці</h3></div><span class="build-level">РІВЕНЬ 1</span></div>
+  <p class="build-desc">Разом облаштуйте затишний сквер для Шевченка. Кожен внесок наближає вулицю до нового вигляду!</p>
+  <div class="build-text-preview"><div><b id="buildProjectTitle">Проєкт 1: Сквер вулиці</b><p id="buildProjectDesc">Облаштування затишного місця для відпочинку мешканців. Спільна ціль — 100 000 мон.</p></div><span>🌿</span></div>
+  <div class="build-progresshead"><b id="buildCurrentName">🌿 Сквер вулиці</b><strong><span id="buildPercent">0</span>%</strong></div>
+  <div class="build-progress"><span id="buildProgressFill" style="width:0%"></span></div>
+  <div class="build-foot"><small><span id="buildCollected">0</span> / <span id="buildTarget">100 000</span> 🪙</small><small>Спільна мета</small></div>
+  <div class="build-custom-contribute"><label for="buildAmount">Введи суму внеску</label><div class="build-amount-row"><input id="buildAmount" type="number" min="1" max="28000" step="1" value="1000" inputmode="numeric" placeholder="Наприклад, 5000"><span>мон.</span><button type="button" data-build-custom>Внести</button></div><small>Від 1 монети — не більше залишку до цілі.</small></div>
+  <div class="build-reward">🎁 <span><b>Нагорода після завершення</b><small>Новий декор · +5% до бонусу дня</small></span></div>
+  <div class="street-badges-panel"><div class="street-badges-head"><b>🏅 Значки вулиці</b><span id="streetBadgeCount">0 / 14</span></div><div id="streetBadges" class="street-badges"><span class="badge-empty">Завершуйте будівництва, щоб збирати значки</span></div><div id="streetLegendBadge" class="street-legend-badge" hidden>🏅 Вулиця-легенда — усі проєкти завершено!</div></div>
+ </div>
+ <div class="street-build-roadmap">
+  <div class="shops-title"><div><span class="build-kicker">ПЛАН РОЗВИТКУ</span><h3>🏗️ Наступні будівництва</h3></div><span class="shops-count">10 етапів</span></div>
+  <p class="shops-intro">Завершуйте проєкти по черзі — кожен відкриває нову ціль для мешканців.</p>
+  <div class="roadmap-row current" data-roadmap-index="0"><span class="roadmap-num">1</span><div><b>Сквер вулиці</b><small>Затишна зона відпочинку · 100 000 🪙</small></div><span class="roadmap-status">Далі</span></div>
+  <div class="roadmap-row" data-roadmap-index="1"><span class="roadmap-num">2</span><div><b>Вуличне освітлення</b><small>Освітлені вулиці та новий статус · 250 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="2"><span class="roadmap-num">3</span><div><b>Майданчик для відпочинку</b><small>Командні завдання · 500 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="3"><span class="roadmap-num">4</span><div><b>Зелена алея</b><small>Бонус до внесків у скарбницю · 1 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="4"><span class="roadmap-num">5</span><div><b>Парк вулиці</b><small>Нові щотижневі активності · 2 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="5"><span class="roadmap-num">6</span><div><b>Спортивний майданчик</b><small>Вуличні міні-змагання · 4 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="6"><span class="roadmap-num">7</span><div><b>Культурний майданчик</b><small>Події та міські вікторини · 7 500 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="7"><span class="roadmap-num">8</span><div><b>Громадський центр</b><small>Розширені командні цілі · 12 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="8"><span class="roadmap-num">9</span><div><b>Площа досягнень</b><small>Зала слави мешканців · 20 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-row" data-roadmap-index="9"><span class="roadmap-num">10</span><div><b>Символ вулиці</b><small>Унікальний титул і престиж · 35 000 000 🪙</small></div><span class="roadmap-status">🔒</span></div>
+  <div class="roadmap-after">Після 10-го етапу відкриваються торгові проєкти: АТБ, Фора, Копійочка та Аврора.</div>
+ </div>
+ <div class="street-shops">
+  <div class="shops-title"><div><span class="build-kicker">НАСТУПНІ ЕТАПИ</span><h3>🏪 Магазини вулиці</h3></div><span class="shops-count">4 проєкти</span></div>
+  <p class="shops-intro">Після облаштування скверу мешканці зможуть розвивати торгову частину вулиці. Кожен магазин — окремий спільний проєкт.</p>
+  <div class="shop-project" data-shop-index="10"><span class="shop-icon">🛒</span><div class="shop-info"><b>АТБ</b><small>Продуктовий магазин · 50 000 000 🪙</small><div class="shop-state">🔒 Відкриється після 10-го етапу</div></div></div>
+  <div class="shop-project" data-shop-index="11"><span class="shop-icon">🛍️</span><div class="shop-info"><b>Фора</b><small>Супермаркет · 75 000 000 🪙</small><div class="shop-state">🔒 Потрібен попередній проєкт</div></div></div>
+  <div class="shop-project" data-shop-index="12"><span class="shop-icon">🧺</span><div class="shop-info"><b>Копійочка</b><small>Магазин щоденних товарів · 100 000 000 🪙</small><div class="shop-state">🔒 Потрібен попередній проєкт</div></div></div>
+  <div class="shop-project" data-shop-index="13"><span class="shop-icon">🏬</span><div class="shop-info"><b>Аврора</b><small>Магазин товарів для дому · 150 000 000 🪙</small><div class="shop-state">🔒 Потрібен попередній проєкт</div></div></div>
+  <div class="shops-note">Назви магазинів наведені як ідеї для ігрових проєктів — це не офіційні партнерства з мережами.</div>
+  <div class="shops-note">Вартість проєктів — попередній баланс для великої вулиці. Ціни можна буде налаштувати після тестування кількості активних гравців.</div>
  </div>
  <div class="citysectionhead"><h3>Рейтинг вулиць</h3><span>Реальні дані</span></div>
  <div class="ranklist-new" data-ranklist="streets"><div class="empty-state">Завантажуємо дані з сервера…</div></div>
@@ -763,6 +806,11 @@ function activate(tab){
  if(tab==='city'){
   const playersEl=view.querySelector('#cityOwnStreetPlayers');if(playersEl)playersEl.textContent='0';
   const coinsEl=view.querySelector('#cityOwnStreetCoins');if(coinsEl)coinsEl.textContent='0';
+  const activeStreet=savedStreet||'Шевченка';
+  const storedFund=Number(localStorage.getItem('berezhanyFund_'+activeStreet)||0);
+  const fundLabel=view.querySelector('#cityFundBalance');
+  if(fundLabel)fundLabel.textContent=(8450+storedFund).toLocaleString('uk-UA')+' 🪙';
+  renderStreetContributors(view.querySelector('#streetContributorsList'),activeStreet);
   if(window.refreshCommunityData)window.refreshCommunityData();
  }
  if(savedStreet){
@@ -1035,6 +1083,38 @@ view.addEventListener('click',async e=>{
   if(action==='clean') cityAction.textContent='Ти долучився!';
   else if(action==='puzzle') cityAction.textContent='Загадку відкрито!';
   showToast(messages[action]||'Активність ще не підключена до сервера.');
+  return;
+ }
+ const cityFundConfirm=e.target.closest('[data-cityfund-confirm]');
+ if(cityFundConfirm){
+  const input=view.querySelector('#cityFundAmount');
+  const amount=Math.floor(Number(input?.value));
+  if(!Number.isFinite(amount)||amount<1){showToast('Введи суму від 1 монети');return;}
+  const activeStreet=localStorage.getItem('berezhanyChosenStreet')||'Шевченка';
+  const key='berezhanyFund_'+activeStreet;
+  const current=Number(localStorage.getItem(key)||0);
+  localStorage.setItem(key,String(current+amount));
+  const playerKey='berezhanyPlayerContribution_'+activeStreet;
+  const playerCurrent=Number(localStorage.getItem(playerKey)||0);
+  localStorage.setItem(playerKey,String(playerCurrent+amount));
+  const today=new Date().toISOString().slice(0,10);
+  try{
+   localStorage.setItem('berezhanyTask3ContributionDay',today);
+   localStorage.setItem('berezhanyTaskContributionTotal',String(Number(localStorage.getItem('berezhanyTaskContributionTotal')||0)+amount));
+   const weekKey=taskWeekKey();
+   if(localStorage.getItem('berezhanyTaskContributionWeek')!==weekKey){
+    localStorage.setItem('berezhanyTaskContributionWeek',weekKey);
+    localStorage.setItem('berezhanyTaskContributionWeekTotal','0');
+   }
+   localStorage.setItem('berezhanyTaskContributionWeekTotal',String(Number(localStorage.getItem('berezhanyTaskContributionWeekTotal')||0)+amount));
+  }catch(err){}
+  renderStreetContributors(view.querySelector('#streetContributorsList'),activeStreet);
+  const fundLabel=view.querySelector('#cityFundBalance');
+  if(fundLabel)fundLabel.textContent=(8450+current+amount).toLocaleString('uk-UA')+' 🪙';
+  input.value='';
+  view.querySelector('#cityFundEntry').hidden=true;
+  renderTaskProgress();
+  showToast('Внесено '+amount.toLocaleString('uk-UA')+' 🪙 до скарбниці вул. '+activeStreet);
   return;
  }
  const task=e.target.closest('[data-task]');
