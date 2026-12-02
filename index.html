@@ -510,8 +510,8 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 <section class="section">
  <div class="sectionhead"><h2>Твоя активність</h2><span class="more">Щоденний бонус</span></div>
  <div class="home-duo">
-  <div class="streak"><div class="streakicon">🔥</div><b>0 днів</b><small>заходиш підряд</small><button class="action" data-checkin>Забрати бонус</button></div>
-  <div class="progressbox"><div class="progresshead"><b>Прогрес дня</b><strong>0/5</strong></div><div class="progressbar"><span></span></div><small>Ще 3 завдання до бонусу</small><div class="progressreward">🎁 +200 XP</div></div>
+  <div class="streak"><div class="streakicon">🔥</div><b id="homeLoginStreak">0 днів</b><small>заходиш підряд</small><button class="action" data-link="tasks">До завдань</button></div>
+  <div class="progressbox"><div class="progresshead"><b>Тижневі входи</b><strong id="homeWeeklyLoginCount">0/5</strong></div><div class="progressbar"><span id="homeWeeklyLoginBar" style="width:0%"></span></div><small id="homeWeeklyLoginHint">Зайди у гру 5 різних днів цього тижня</small><div class="progressreward">🎁 +500 XP</div></div>
  </div>
 </section>
 <section class="section">
@@ -630,12 +630,12 @@ const pages={
  <div class="questhero"><div class="questhero-top"><span class="questtag">ЩОДЕННИЙ ЧЕЛЕНДЖ</span><span class="questtimer">⏳ 12 год</span></div><h3>Зароби репутацію<br>для своєї вулиці!</h3><p>Виконуй завдання, отримуй XP, поступово підвищуй рівень та допомагай команді піднятися в рейтингу.</p><div class="questhero-foot"><span>Щоденні нагороди</span><b>Виконуй завдання</b></div><small>Нагороди за виконані завдання зберігаються у профілі.</small></div>
  <div class="questtabs"><button class="questtab active" data-questtab="daily">Щоденні <span>3</span></button><button class="questtab" data-questtab="weekly">Тижневі <span>2</span></button><button class="questtab" data-questtab="special">Особливі <span>1</span></button></div>
  <div class="questlist" data-questgroup="daily">
-  <div class="questitem"><div class="questico">👋</div><div class="questbody"><b>Зайди у гру</b><small>Увійди сьогодні та отримай бонус</small><div class="questprogress"><span style="width:100%"></span></div><div class="questfoot"><span>1 / 1</span><strong>+50 XP · +50 🪙</strong></div></div><button class="questclaim" data-task="2">Забрати</button></div>
+  <div class="questitem"><div class="questico">👋</div><div class="questbody"><b>Зайди у гру</b><small>Серія входів: <b id="taskLoginStreak">0 днів</b></small><div class="questprogress"><span style="width:100%"></span></div><div class="questfoot"><span>1 / 1</span><strong>+50 XP · +50 🪙</strong></div></div><button class="questclaim" data-task="2">Забрати</button></div>
   <div class="questitem"><div class="questico">🎯</div><div class="questbody"><b>Виконай 2 щоденні місії</b><small>Забери нагороду за вхід і зроби реальний внесок у вулицю</small><div class="questprogress"><span style="width:0%"></span></div><div class="questfoot"><span>0 / 2</span><strong>+150 XP</strong></div></div><button class="questclaim" data-task="1">Далі</button></div>
   <div class="questitem"><div class="questico">🤝</div><div class="questbody"><b>Підтримай вулицю</b><small>Реально внеси хоча б 1 монету до скарбниці або будівництва</small><div class="questprogress"><span style="width:0%"></span></div><div class="questfoot"><span>0 / 1</span><strong>+80 XP</strong></div></div><button class="questclaim" data-task="3">Виконати</button></div>
  </div>
  <div class="questlist" data-questgroup="weekly" hidden>
-  <div class="questitem"><div class="questico">📆</div><div class="questbody"><b>Активний тиждень</b><small>Заходь у гру 5 різних календарних днів</small><div class="questprogress"><span style="width:0%"></span></div><div class="questfoot"><span>0 / 5 днів</span><strong>+500 XP</strong></div></div><button class="questclaim" data-task="4">Прогрес</button></div>
+  <div class="questitem"><div class="questico">📆</div><div class="questbody"><b>Активний тиждень</b><small>Заходь у гру 5 різних календарних днів</small><div class="questprogress"><span id="weeklyTaskLoginBar" style="width:0%"></span></div><div class="questfoot"><span id="weeklyTaskLoginCount">0 / 5 днів</span><strong>+500 XP</strong></div></div><button class="questclaim" data-task="4">0/5</button></div>
   <div class="questitem"><div class="questico">🏘️</div><div class="questbody"><b>Командний результат</b><small>Внеси сумарно 1 000 монет у скарбницю/будівництво своєї вулиці</small><div class="questprogress"><span style="width:0%"></span></div><div class="questfoot"><span>0 / 1 000</span><strong>+120 XP</strong></div></div><button class="questclaim" data-task="5">Деталі</button></div>
  </div>
  <div class="questlist" data-questgroup="special" hidden>
@@ -694,7 +694,7 @@ const pages={
 function activate(tab){
  nav.forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  view.innerHTML=tab==='home'?homeHTML:pages[tab];
- renderXP();renderCoins();
+ renderXP();renderCoins();updateLoginUI(serverProfile);
  if(tab==='home'&&window.restoreCommunityStats)window.restoreCommunityStats();
  const savedStreet=localStorage.getItem('berezhanyChosenStreet');
  if(tab==='city'){
@@ -970,10 +970,10 @@ view.addEventListener('click',async e=>{
  const task=e.target.closest('[data-task]');
  if(task){
   const id=String(task.dataset.task), claimedKey='berezhanyTaskClaimed_'+id;
-  const cooldownMs=24*60*60*1000, now=Date.now();
+  const cooldownMs=id==='4'?0:24*60*60*1000, now=Date.now();
   let lastClaim=0;try{lastClaim=Number(localStorage.getItem(claimedKey)||0)}catch(e){}
   const remaining=cooldownMs-(now-lastClaim);
-  if(lastClaim>0 && remaining>0){
+  if(id!=='4'&&lastClaim>0 && remaining>0){
    const hours=Math.ceil(remaining/3600000);task.disabled=true;task.textContent='Через '+hours+' год';
    showToast('Нагороду можна забрати через '+hours+' год');return;
   }
@@ -987,7 +987,7 @@ view.addEventListener('click',async e=>{
   if(id==='2'){eligible=true;} // actual page visit: this handler only exists after the player opened the game
   else if(id==='3'){eligible=contributionDay===today;if(!eligible)reason='Спочатку реально внеси монети у скарбницю або будівництво своєї вулиці.';}
   else if(id==='1'){eligible=dailyDone>=2;if(!eligible)reason='Спершу забери нагороди за вхід у гру та реальний внесок у вулицю.';}
-  else if(id==='4'){eligible=Array.isArray(visits)&&visits.length>=5;if(!eligible)reason='Потрібно зайти у гру 5 різних календарних днів.';}
+  else if(id==='4'){eligible=Number(serverProfile?.weeklyLoginDays||0)>=5&&!serverProfile?.weeklyTaskClaimed;if(!eligible)reason=serverProfile?.weeklyTaskClaimed?'Нагороду за цей тиждень уже забрано.':'Потрібно зайти у гру 5 різних днів цього тижня. Зараз: '+Number(serverProfile?.weeklyLoginDays||0)+'/5.';}
   else if(id==='5'){eligible=contribution>=1000;if(!eligible)reason='Потрібно реально внести сумарно 1 000 монет у вулицю.';}
   else if(id==='6'){eligible=level>=10;if(!eligible)reason='Потрібно досягти 10 рівня. Зараз: '+level+'.';}
   if(!eligible){showToast(reason||'Умова завдання ще не виконана');return;}
@@ -1001,6 +1001,7 @@ view.addEventListener('click',async e=>{
    applyServerProfile(result.profile);
    if(typeof window.refreshCommunityData==='function')window.refreshCommunityData();
    try{localStorage.setItem(claimedKey,String(now))}catch(e){}
+   if(id==='4'){window.weeklyTaskClaimed=true;updateLoginUI(serverProfile);}
    task.disabled=true;task.textContent='Готово ✓';
    const reward=result.reward||{xp:0,coins:0};
    showToast('+'+(reward.xp||0)+' XP'+(reward.coins?' та +'+reward.coins+' 🪙':'')+' зараховано!');
@@ -1018,9 +1019,11 @@ view.addEventListener('click',async e=>{
 
 // Daily task cooldown: each task reward can be claimed once every 24 hours.
 (function initTaskCooldowns(){
- const cooldownMs=24*60*60*1000, now=Date.now();
+ const now=Date.now();
  document.querySelectorAll('[data-task]').forEach(task=>{
-  const key='berezhanyTaskClaimed_'+String(task.dataset.task);
+  const taskId=String(task.dataset.task),key='berezhanyTaskClaimed_'+taskId;
+  if(taskId==='4')return;
+  const cooldownMs=24*60*60*1000;
   let last=0;try{last=Number(localStorage.getItem(key)||0)}catch(e){}
   const remaining=cooldownMs-(now-last);
   if(last>0&&remaining>0){
@@ -1062,8 +1065,49 @@ async function telegramApi(path,body){
  if(!response.ok)throw new Error(data.message||data.error||'Помилка сервера');
  return data;
 }
+function dayWord(n){
+ const x=Math.abs(Number(n)||0)%100, last=x%10;
+ if(x>10&&x<20)return 'днів';
+ if(last===1)return 'день';
+ if(last>=2&&last<=4)return 'дні';
+ return 'днів';
+}
+function updateLoginUI(profile){
+ if(profile&&Number.isFinite(Number(profile.loginStreak))){
+  window.loginStreak=Number(profile.loginStreak);
+  window.weeklyLoginDays=Math.max(0,Math.min(7,Number(profile.weeklyLoginDays)||0));
+  if(typeof profile.weeklyTaskClaimed==='boolean')window.weeklyTaskClaimed=profile.weeklyTaskClaimed;
+ }
+ const streak=Math.max(0,Number(window.loginStreak)||0);
+ const week=Math.max(0,Math.min(5,Number(window.weeklyLoginDays)||0));
+ const homeStreak=document.getElementById('homeLoginStreak');
+ if(homeStreak)homeStreak.textContent=streak+' '+dayWord(streak);
+ const taskStreak=document.getElementById('taskLoginStreak');
+ if(taskStreak)taskStreak.textContent=streak+' '+dayWord(streak);
+ const homeCount=document.getElementById('homeWeeklyLoginCount');
+ if(homeCount)homeCount.textContent=week+'/5';
+ const homeBar=document.getElementById('homeWeeklyLoginBar');
+ if(homeBar)homeBar.style.width=(week/5*100)+'%';
+ const homeHint=document.getElementById('homeWeeklyLoginHint');
+ if(homeHint)homeHint.textContent=week>=5?'Тижневе завдання виконано! Забери нагороду.':'Зайди ще '+(5-week)+' '+dayWord(5-week)+' цього тижня';
+ const taskCount=document.getElementById('weeklyTaskLoginCount');
+ if(taskCount)taskCount.textContent=week+' / 5 днів';
+ const taskBar=document.getElementById('weeklyTaskLoginBar');
+ if(taskBar)taskBar.style.width=(week/5*100)+'%';
+ const claimButton=document.querySelector('[data-task="4"]');
+ if(claimButton){
+  if(window.weeklyTaskClaimed){
+   claimButton.disabled=true;
+   claimButton.textContent='Забрано ✓';
+  }else{
+   claimButton.disabled=week<5;
+   claimButton.textContent=week>=5?'Забрати':week+'/5';
+  }
+ }
+}
 function applyServerProfile(profile){
  serverProfile=profile;
+ updateLoginUI(profile);
  document.querySelector('.name').textContent=profile.first_name||'Гравець';
  coins=Math.max(0,Number(profile.coins)||0);
  totalXP=Math.max(0,Number(profile.xp)||0);
