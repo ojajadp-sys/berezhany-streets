@@ -497,12 +497,12 @@ body[data-theme="pink"] .city-fund-entry{background:#f8edf3;border-color:#ecd9e4
 <div class="stats">
  <div class="stat"><div class="emoji">🔥</div><strong>0</strong><small>Репутація</small></div>
  <div class="stat"><div class="emoji">🪙</div><strong>0</strong><small>Монети</small></div>
- <div class="stat"><div class="emoji">🏅</div><strong>—</strong><small>У місті</small></div>
+ <div class="stat"><div class="emoji">👥</div><strong id="homeTotalPlayers">0</strong><small>Гравців</small></div>
 </div>
 <section class="coin-clicker-section">
  <div class="coin-clicker-card">
-  <div class="coin-clicker-title"><b>Монетний клікер</b><span>＋1 🪙 за натискання</span></div>
-  <button class="coin-clicker" type="button" aria-label="Натисни, щоб заробити одну монету"><span class="coin-clicker-glow"></span><span class="coin-clicker-coin">🪙</span><small>НАТИСНИ</small></button>
+  <div class="coin-clicker-title"><b>Монетний клікер</b><span>＋100 🪙 за натискання</span></div>
+  <button class="coin-clicker" type="button" aria-label="Натисни, щоб заробити 100 монет"><span class="coin-clicker-glow"></span><span class="coin-clicker-coin">🪙</span><small>НАТИСНИ</small></button>
   <div class="coin-clicker-total">Твої монети: <b id="clickerCoinTotal">0</b></div>
   <div class="coin-clicker-hint">Тисни на монету, щоб збирати монети</div>
  </div>
@@ -655,7 +655,7 @@ const pages={
  </section>`,
  city:`<section class="section citysection">
  <div class="sectionhead"><h2>Місто Бережани</h2><span class="more">Сезон 01</span></div>
- <div class="cityhero"><div class="cityhero-label">МІСЬКА СПІЛЬНОТА</div><h3>Твоє місто.<br>Твоя вулиця.</h3><p>Об’єднуйся з сусідами, виконуй міські активності та піднімай свою вулицю в рейтингу.</p><div class="cityhero-stats"><div><b>24</b><small>вулиці</small></div><div><b>0</b><small>гравці</small></div><div><b>Сезон 01</b><small>до 30 черв.</small></div></div></div>
+ <div class="cityhero"><div class="cityhero-label">МІСЬКА СПІЛЬНОТА</div><h3>Твоє місто.<br>Твоя вулиця.</h3><p>Об’єднуйся з сусідами, виконуй міські активності та піднімай свою вулицю в рейтингу.</p><div class="cityhero-stats"><div><b>24</b><small>вулиці</small></div><div><b id="cityTotalPlayers">0</b><small>гравців</small></div><div><b>Сезон 01</b><small>до 30 черв.</small></div></div></div>
  <div class="citysectionhead"><h3>Твоя вулиця</h3><span>Твоя команда</span></div>
  <div class="cityownstreet"><div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Шевченка</b><small>Твоя вулиця · Бережани</small></div><span class="citybadge">—</span></div><div class="citystreet-metrics"><div><b>0</b><small>репутації</small></div><div><b>1</b><small>гравець у макеті</small></div><div><b>—</b><small>за тиждень</small></div></div><div class="cityfund"><span>🏦 Спільна скарбниця</span><b id="cityFundBalance">0 🪙</b></div><button class="citywidebtn" data-city="fund">Внести вклад у вулицю <span>＋</span></button>
  <div class="city-fund-entry" id="cityFundEntry" hidden><label for="cityFundAmount">Скільки монет хочеш внести?</label><div class="city-fund-inputrow"><input id="cityFundAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Наприклад, 2500"><span>🪙</span><button data-cityfund-confirm>Внести</button></div><small>Внесок піде тільки до скарбниці твоєї вулиці.</small></div></div>
@@ -711,8 +711,8 @@ const pages={
  <div class="sectionhead"><h2>Рейтинг</h2><span class="more">Сезон 01</span></div>
  <div class="rankhero"><div class="rankhero-kicker">ЗМАГАННЯ БЕРЕЖАН</div><h3>Хто сьогодні<br>на вершині?</h3><p>Заробляй репутацію та веди свою вулицю до першого місця.</p><div class="rankhero-bottom"><span>До завершення сезону</span><b>18 днів</b></div></div>
  <div class="rankmode"><button class="rankmode-btn active" data-rankmode="streets">Вулиці</button><button class="rankmode-btn" data-rankmode="players">Гравці</button></div>
- <div class="rankfilter"><span>Рейтинг міста</span><span class="ranklive">● ОНОВЛЕНО СЬОГОДНІ</span></div>
- <div class="ranklist-new" data-ranklist="streets"><div class="empty-demo-state">Рейтинг вулиць буде доступний після підключення серверної статистики.</div></div>
+ <div class="rankfilter"><span>Рейтинг міста</span><span class="ranklive">● ОНОВЛЮЄТЬСЯ АВТОМАТИЧНО</span></div>
+ <div class="ranklist-new" data-ranklist="streets"><div class="empty-demo-state">Завантажуємо рейтинг вулиць…</div></div>
  <button class="all-streets-toggle" data-show-all-streets aria-expanded="false">Показати всі вулиці <span>⌄</span></button>
  <div class="ranklist-new all-streets-list" id="allStreetsList" hidden></div>
  <div class="ranklist-new players-rank-wrap" data-ranklist="players" hidden>
@@ -722,12 +722,13 @@ const pages={
    <button class="player-rank-tab" data-player-rank="xp">⚡ За XP</button>
   </div>
   <div class="player-rank-caption" id="playerRankCaption">Гравці з найвищим рівнем</div>
-  <div class="player-rank-board" data-player-board="level"><div class="empty-demo-state">Поки немає реальних гравців у рейтингу.</div>
-  </div>
-  <p class="ranknote">Рейтинг буде заповнюватися реальними даними після підключення сервера.</p>
+  <div class="player-rank-board" data-player-board="level"><div class="empty-demo-state">Завантажуємо рейтинг…</div></div>
+  <div class="player-rank-board" data-player-board="money" hidden><div class="empty-demo-state">Завантажуємо рейтинг…</div></div>
+  <div class="player-rank-board" data-player-board="xp" hidden><div class="empty-demo-state">Завантажуємо рейтинг…</div></div>
+  <p class="ranknote">Рейтинг показує реальні дані гравців і оновлюється автоматично.</p>
  </div>
  <div class="rankpersonal"><div class="rankpersonal-icon">📈</div><div><b>Твій прогрес</b><small>За цей тиждень ти піднявся на 12 позицій</small></div><strong>↑ 12</strong></div>
- <p class="ranknote">Усі гравці, назви вулиць і показники — демонстраційні дані макета.</p>
+ <p class="ranknote">Монети та XP беруться зі спільної бази гри.</p>
  </section>`,
  shop:`<section class="section starshop">
  <div class="sectionhead"><h2>Магазин</h2><span class="more">Telegram Stars ⭐</span></div>
@@ -774,6 +775,7 @@ view.addEventListener('click',async e=>{
    const result=await telegramApi('/api/economy/click',{});
    if(!result.ok||!result.profile)throw new Error('Не вдалося отримати монету');
    applyServerProfile(result.profile);
+   if(typeof refreshCommunityData==='function')refreshCommunityData();
   }catch(error){showToast(error.message||'Монету не зараховано');clicker.disabled=false;return;}
   clicker.disabled=false;
   try{localStorage.setItem('berezhanyClickerTotal',String(Number(localStorage.getItem('berezhanyClickerTotal')||0)+1))}catch(e){}
@@ -783,7 +785,7 @@ view.addEventListener('click',async e=>{
   clicker.addEventListener('animationend',()=>clicker.classList.remove('is-tapped'),{once:true});
   const plus=document.createElement('span');
   plus.className='coin-float-plus';
-  plus.textContent='+1 🪙';
+  plus.textContent='+100 🪙';
   clicker.appendChild(plus);
   requestAnimationFrame(()=>plus.classList.add('go'));
   setTimeout(()=>plus.remove(),700);
@@ -1063,6 +1065,7 @@ view.addEventListener('click',async e=>{
    const result=await telegramApi('/api/economy/claim-task',{taskId:id});
    if(!result.ok||!result.profile)throw new Error('Нагороду не зараховано');
    applyServerProfile(result.profile);
+   if(typeof window.refreshCommunityData==='function')window.refreshCommunityData();
    try{localStorage.setItem(claimedKey,String(now))}catch(e){}
    task.disabled=true;task.textContent='Готово ✓';
    const reward=result.reward||{xp:0,coins:0};
@@ -1184,6 +1187,7 @@ startOnboarding.addEventListener('click',async()=>{
   const data=await telegramApi('/api/profile',{street:onboardingStreet});
   if(!data.ok||!data.profile)throw new Error('Не вдалося зберегти вулицю.');
   applyServerProfile(data.profile);
+  if(typeof window.refreshCommunityData==='function')window.refreshCommunityData();
   showToast('Ласкаво просимо на вул. '+onboardingStreet+'! 🎉');
  }catch(error){showToast(error.message||'Не вдалося зберегти вулицю');}
  finally{startOnboarding.disabled=false;}
@@ -1214,5 +1218,52 @@ themePicker.addEventListener('click',e=>{
  if(e.target.closest('[data-theme-close]'))closeThemePicker();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!themePicker.hidden)closeThemePicker()});
+</script><script>
+(function(){
+ const api='https://berezhany-streets-api.onrender.com';
+ const fmt=n=>Number(n||0).toLocaleString('uk-UA');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ async function getJSON(path){const r=await fetch(api+path,{cache:'no-store'});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Помилка статистики');return d;}
+ function setPlayerCount(count){
+  const home=document.getElementById('homeTotalPlayers');if(home)home.textContent=fmt(count);
+  document.querySelectorAll('#cityTotalPlayers').forEach(el=>el.textContent=fmt(count));
+  document.querySelectorAll('.cityhero-stats div:nth-child(2) b').forEach(el=>el.textContent=fmt(count));
+ }
+ function renderPlayers(metric,rows){
+  const board=document.querySelector('[data-player-board="'+metric+'"]');if(!board)return;
+  if(!rows.length){board.innerHTML='<div class="empty-demo-state">Поки що гравців немає. Увійди в гру через Telegram — і з’явишся в рейтингу.</div>';return;}
+  const scoreKey=metric==='money'?'coins':metric==='xp'?'xp':'level';
+  const scoreLabel=metric==='money'?'🪙':metric==='xp'?'XP':'рів.';
+  board.innerHTML=rows.map((p,i)=>{
+   const name=esc(p.first_name||p.username||'Гравець');
+   const street=esc(p.street||'Вулицю не обрано');
+   const sub=metric==='level'?'Рівень '+fmt(p.level)+' · '+street:street+' · рівень '+fmt(p.level);
+   return '<div class="rankrow-new"><div class="ranknum '+(i===0?'gold':i===1?'silver':i===2?'bronze':'')+'">'+(i+1)+'</div><div class="rankemblem">'+(i===0?'🏆':'👤')+'</div><div class="rankwho"><b>'+name+'</b><small>'+sub+'</small></div><div class="rankscore"><b>'+fmt(p[scoreKey])+'</b><small>'+scoreLabel+'</small></div></div>';
+  }).join('');
+ }
+ function renderStreets(rows){
+  const board=document.querySelector('[data-ranklist="streets"]');if(!board)return;
+  if(!rows.length){board.innerHTML='<div class="empty-demo-state">Поки ніхто не обрав вулицю для рейтингу.</div>';return;}
+  board.innerHTML=rows.map((s,i)=>'<div class="rankrow-new"><div class="ranknum '+(i===0?'gold':i===1?'silver':i===2?'bronze':'')+'">'+(i+1)+'</div><div class="rankemblem">🏘️</div><div class="rankwho"><b>'+esc(s.street)+'</b><small>'+fmt(s.players)+' гравців · разом монет</small></div><div class="rankscore"><b>'+fmt(s.coins)+'</b><small>🪙</small></div></div>').join('');
+ }
+ let refreshing=false;
+ window.refreshCommunityData=async function(){
+  if(refreshing)return;refreshing=true;
+  try{
+   const [stats,coins,xp,level,streets]=await Promise.all([
+    getJSON('/api/stats'),getJSON('/api/leaderboard?metric=coins&limit=20'),
+    getJSON('/api/leaderboard?metric=xp&limit=20'),getJSON('/api/leaderboard?metric=level&limit=20'),
+    getJSON('/api/leaderboard?metric=streets&limit=30')
+   ]);
+   setPlayerCount(stats.totalPlayers);
+   renderPlayers('money',coins.rows||[]);renderPlayers('xp',xp.rows||[]);renderPlayers('level',level.rows||[]);renderStreets(streets.rows||[]);
+  }catch(err){
+   console.warn('Community data refresh failed:',err.message);
+  }finally{refreshing=false;}
+ };
+ window.refreshCommunityData();
+ setInterval(()=>{if(document.visibilityState==='visible')window.refreshCommunityData();},20000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')window.refreshCommunityData();});
+})();
 </script></body>
 </html>
