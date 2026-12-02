@@ -649,7 +649,7 @@ const pages={
  <div class="citysectionhead"><h3>Твоя вулиця</h3><span>Команда</span></div>
  <div class="cityownstreet">
   <div class="cityown-top"><div class="citystreet-symbol">⌂</div><div><b>Твоя вулиця</b><small>Бережани</small></div><span class="citybadge">LIVE</span></div>
-  <div class="citystreet-metrics"><div><b id="cityOwnStreetPlayers">0</b><small>гравців на вулиці</small></div><div><b id="cityOwnStreetCoins">0</b><small>монет на вулиці</small></div></div>
+  <div class="citystreet-metrics"><div><b id="cityOwnStreetPlayers">0</b><small>гравців на вулиці</small></div></div>
   <div class="cityfund"><span>🏦 Спільна скарбниця</span><b id="cityFundBalance">0 🪙</b></div><button class="citywidebtn" data-city="fund">Внести вклад у вулицю <span>＋</span></button>
  <div class="city-fund-entry" id="cityFundEntry" hidden><label for="cityFundAmount">Скільки монет хочеш внести?</label><div class="city-fund-inputrow"><input id="cityFundAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="Наприклад, 2500"><span>🪙</span><button data-cityfund-confirm>Внести</button></div><small>Внесок піде тільки до скарбниці твоєї вулиці.</small></div></div>
  </div>
@@ -1178,7 +1178,6 @@ function renderStreetCommunity(state){
  streetCommunityState=state;
  const fund=document.getElementById('cityFundBalance');if(fund)fund.textContent=Number(state.fundBalance||0).toLocaleString('uk-UA')+' 🪙';
  const players=document.getElementById('cityOwnStreetPlayers');if(players)players.textContent=Number(state.players||0).toLocaleString('uk-UA');
- const streetCoins=document.getElementById('cityOwnStreetCoins');if(streetCoins)streetCoins.textContent=Number(state.streetCoins||0).toLocaleString('uk-UA');
  const contributors=document.getElementById('streetContributorsList');
  if(contributors){
   if(Array.isArray(state.contributors)&&state.contributors.length){
@@ -1394,7 +1393,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!themePicker.hidden
   const ownStreet=localStorage.getItem('berezhanyChosenStreet')||'';
   const ownRow=rows.find(s=>s.street===ownStreet);
   const ownPlayers=document.getElementById('cityOwnStreetPlayers');if(ownPlayers)ownPlayers.textContent=fmt(ownRow?ownRow.players:0);
-  const ownCoins=document.getElementById('cityOwnStreetCoins');if(ownCoins)ownCoins.textContent=fmt(ownRow?ownRow.coins:0);
  }
  let refreshing=false;
  window.refreshCommunityData=async function(){
